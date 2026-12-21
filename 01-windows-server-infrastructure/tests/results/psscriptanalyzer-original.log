@@ -1,0 +1,9 @@
+
+Count Name
+----- ----
+    1 PSAvoidUsingConvertToSecureStringWithPlainText
+   10 PSAvoidUsingWriteHost
+    1 PSUseBOMForUnicodeEncodedFile
+
+
+Findings in originals (not fixed on purpose): 12
