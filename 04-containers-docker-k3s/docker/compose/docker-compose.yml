@@ -1,0 +1,66 @@
+# STATUS: Reconstructed. The lab's docker-compose.yml started three services,
+# angular-frontend, spring-backend and postgres (Docker presentation, p. 4), but the
+# file itself is not in the evidence. This version runs the two images that were pushed
+# to Docker Hub in the lab, unchanged, and keeps the database password out of the file.
+#
+# Usage:  ./init-secrets.sh && docker compose up -d
+# App:    http://localhost:4200   (the frontend calls the API at http://localhost:8080,
+#                                  and the API only allows the origin http://localhost:4200)
+name: user-registration
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: userbackend
+      POSTGRES_USER: appuser
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U appuser -d userbackend"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  spring-backend:
+    image: raedmelki/spring-backend:1.0
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/userbackend
+      SPRING_DATASOURCE_USERNAME: appuser
+      # Spring Boot reads every file in /run/secrets/ as a property named after the file,
+      # so the password comes from the secret below and never appears in an env variable.
+      SPRING_CONFIG_IMPORT: "optional:configtree:/run/secrets/"
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    secrets:
+      - source: db_password
+        target: spring.datasource.password
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks: [backend]
+    restart: unless-stopped
+
+  angular-frontend:
+    image: raedmelki/angular-frontend:1.1
+    depends_on: [spring-backend]
+    ports:
+      - "127.0.0.1:4200:80"
+    networks: [backend]
+    restart: unless-stopped
+
+secrets:
+  db_password:
+    file: ./secrets/db_password.txt
+
+volumes:
+  pgdata:
+
+networks:
+  backend:

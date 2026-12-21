@@ -1,0 +1,68 @@
+
+===== K3s: cluster version =====
+Client Version: v1.34.4+k3s1
+Kustomize Version: v5.7.1
+Server Version: v1.34.4+k3s1
+
+===== K3s: apply manifests =====
+deployment.apps/nginx-deployment created
+service/nginx-service created
+Waiting for deployment "nginx-deployment" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "nginx-deployment" rollout to finish: 1 of 2 updated replicas are available...
+deployment "nginx-deployment" successfully rolled out
+RESULT: PASS (rollout)
+
+===== K3s: verify.sh =====
+== Lab commands ==
+NAME          STATUS   ROLES           AGE   VERSION        INTERNAL-IP   EXTERNAL-IP   OS-IMAGE           KERNEL-VERSION     CONTAINER-RUNTIME
+k3s-agent-1   Ready    <none>          23m   v1.34.4+k3s1   172.18.0.3    <none>        K3s v1.34.4+k3s1   6.18.44-fc-v3140   containerd://2.1.5-k3s1
+k3s-agent-2   Ready    <none>          23m   v1.34.4+k3s1   172.18.0.4    <none>        K3s v1.34.4+k3s1   6.18.44-fc-v3140   containerd://2.1.5-k3s1
+k3s-server    Ready    control-plane   23m   v1.34.4+k3s1   172.18.0.2    <none>        K3s v1.34.4+k3s1   6.18.44-fc-v3140   containerd://2.1.5-k3s1
+NAMESPACE     NAME                               READY   STATUS    RESTARTS   AGE
+default       nginx-deployment-5477485d6-qrh9k   1/1     Running   0          2s
+default       nginx-deployment-5477485d6-t92cr   1/1     Running   0          2s
+kube-system   coredns-695cbbfcb9-cp99v           1/1     Running   0          23m
+NAMESPACE     NAME            TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)                  AGE
+default       kubernetes      ClusterIP   10.43.0.1       <none>        443/TCP                  23m
+default       nginx-service   NodePort    10.43.250.246   <none>        80:30080/TCP             2s
+kube-system   kube-dns        ClusterIP   10.43.0.10      <none>        53/UDP,53/TCP,9153/TCP   23m
+NAMESPACE     NAME               READY   UP-TO-DATE   AVAILABLE   AGE
+default       nginx-deployment   2/2     2            2           2s
+kube-system   coredns            1/1     1            1           23m
+
+== Checks ==
+PASS  3 of 3 nodes Ready
+PASS  nginx-deployment 2/2 replicas available
+PASS  nginx-service has 2 ready endpoints (expected 2)
+PASS  nginx pods spread over 2 node(s)
+PASS  NodePort 30080 on node 172.18.0.3 returns HTTP 200
+PASS  NodePort 30080 on node 172.18.0.4 returns HTTP 200
+PASS  NodePort 30080 on node 172.18.0.2 returns HTTP 200
+RESULT: PASS (verify.sh)
+
+===== K3s: self-heal (delete one pod) =====
+pod "nginx-deployment-5477485d6-qrh9k" deleted from default namespace
+deployment "nginx-deployment" successfully rolled out
+NAME                               READY   STATUS    RESTARTS   AGE   IP          NODE          NOMINATED NODE   READINESS GATES
+nginx-deployment-5477485d6-lcqx2   1/1     Running   0          3s    10.42.1.5   k3s-agent-1   <none>           <none>
+nginx-deployment-5477485d6-t92cr   1/1     Running   0          7s    10.42.2.3   k3s-agent-2   <none>           <none>
+RESULT: PASS (pod nginx-deployment-5477485d6-qrh9k replaced, 2 Running)
+
+===== K3s: drain one agent node, service must stay up =====
+node/k3s-agent-1 cordoned
+evicting pod default/nginx-deployment-5477485d6-lcqx2
+pod/nginx-deployment-5477485d6-lcqx2 evicted
+node/k3s-agent-1 drained
+deployment "nginx-deployment" successfully rolled out
+NAME                               READY   STATUS    RESTARTS   AGE   IP           NODE          NOMINATED NODE   READINESS GATES
+nginx-deployment-5477485d6-t92cr   1/1     Running   0          9s    10.42.2.3    k3s-agent-2   <none>           <none>
+nginx-deployment-5477485d6-vnwzc   1/1     Running   0          1s    10.42.0.94   k3s-server    <none>           <none>
+PASS  3 of 3 nodes Ready
+PASS  nginx-deployment 2/2 replicas available
+PASS  nginx-service has 2 ready endpoints (expected 2)
+PASS  nginx pods spread over 2 node(s)
+PASS  NodePort 30080 on node 172.18.0.3 returns HTTP 200
+PASS  NodePort 30080 on node 172.18.0.4 returns HTTP 200
+PASS  NodePort 30080 on node 172.18.0.2 returns HTTP 200
+RESULT: PASS (after draining k3s-agent-1: 2/2 available, none on k3s-agent-1)
+node/k3s-agent-1 uncordoned

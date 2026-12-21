@@ -1,0 +1,60 @@
+
+===== Docker: tomcat-lab.sh =====
+docker.io/library/tomcat:10.1-jre17
+OK: http://127.0.0.1:3355/ returned 200 <title>Apache Tomcat/10.1.63</title>
+NAMES      IMAGE               STATUS         PORTS
+tomcat01   tomcat:10.1-jre17   Up 3 seconds   127.0.0.1:3355->8080/tcp
+RESULT: PASS (tomcat-lab.sh)
+
+===== Docker Compose: user-registration stack with the lab's Docker Hub images =====
+Created secrets/db_password.txt
+ Network user-registration_backend Creating 
+ Volume user-registration_pgdata Creating 
+ Volume user-registration_pgdata Created 
+ Network user-registration_backend Created 
+ Container user-registration-postgres-1 Creating 
+ Container user-registration-postgres-1 Created 
+ Container user-registration-spring-backend-1 Creating 
+ Container user-registration-spring-backend-1 Created 
+ Container user-registration-angular-frontend-1 Creating 
+ Container user-registration-angular-frontend-1 Created 
+ Container user-registration-postgres-1 Starting 
+ Container user-registration-postgres-1 Started 
+ Container user-registration-postgres-1 Waiting 
+ Container user-registration-postgres-1 Healthy 
+ Container user-registration-spring-backend-1 Starting 
+ Container user-registration-spring-backend-1 Started 
+ Container user-registration-angular-frontend-1 Starting 
+ Container user-registration-angular-frontend-1 Started 
+RESULT: PASS (compose up)
+SERVICE            IMAGE                            STATUS
+angular-frontend   raedmelki/angular-frontend:1.1   Up 6 seconds
+postgres           postgres:16-alpine               Up 12 seconds (healthy)
+spring-backend     raedmelki/spring-backend:1.0     Up 6 seconds
+RESULT: PASS (GET /api/users returns 200)
+POST 200
+RESULT: PASS (user saved in PostgreSQL and read back (1))
+RESULT: PASS (CORS preflight from http://localhost:4200: Access-Control-Allow-Origin: http://localhost:4200)
+RESULT: PASS (frontend http://127.0.0.1:4200/ returns 200 <title>Frontend</title>)
+RESULT: PASS (no variable with 'password' in the backend environment (0 found))
+Note: the image's built-in datasource password differs from the random one in the secret,
+so a working database connection shows that the password came from the secret file.
+2026-12-21T16:04:40.592Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-21T16:04:42.225Z  INFO 1 --- [           main] c.e.userbackend.UserbackendApplication   : Started UserbackendApplication in 4.613 seconds (process runni
+ Container user-registration-angular-frontend-1 Stopping 
+ Container user-registration-angular-frontend-1 Stopped 
+ Container user-registration-angular-frontend-1 Removing 
+ Container user-registration-angular-frontend-1 Removed 
+ Container user-registration-spring-backend-1 Stopping 
+ Container user-registration-spring-backend-1 Stopped 
+ Container user-registration-spring-backend-1 Removing 
+ Container user-registration-spring-backend-1 Removed 
+ Container user-registration-postgres-1 Stopping 
+ Container user-registration-postgres-1 Stopped 
+ Container user-registration-postgres-1 Removing 
+ Container user-registration-postgres-1 Removed 
+ Volume user-registration_pgdata Removing 
+ Network user-registration_backend Removing 
+ Volume user-registration_pgdata Removed 
+ Network user-registration_backend Removed 
+RESULT: PASS (compose down)
