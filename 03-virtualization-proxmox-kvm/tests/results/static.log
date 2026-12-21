@@ -1,0 +1,26 @@
+
+===== shellcheck =====
+RESULT: PASS (shellcheck)
+
+===== original Vagrantfile unchanged (sha256) =====
+vagrant/Vagrantfile: OK
+RESULT: PASS (checksum)
+
+===== ruby -c =====
+Syntax OK
+RESULT: PASS (ruby -c vagrant/Vagrantfile)
+Syntax OK
+RESULT: PASS (ruby -c vagrant/Vagrantfile.provisioned)
+
+===== vagrant validate =====
+Vagrant 2.4.9
+==> node1: Ignoring provider config for validation...
+==> node2: Ignoring provider config for validation...
+==> storage: Ignoring provider config for validation...
+Vagrantfile validated successfully.
+RESULT: PASS (vagrant validate Vagrantfile)
+==> node1: Ignoring provider config for validation...
+==> node2: Ignoring provider config for validation...
+==> storage: Ignoring provider config for validation...
+Vagrantfile validated successfully.
+RESULT: PASS (vagrant validate Vagrantfile.provisioned)

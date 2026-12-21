@@ -1,0 +1,37 @@
+# STATUS: Reconstructed. Same 3 machines, boxes, addresses and sizes as the ORIGINAL
+# vagrant/Vagrantfile (kept unchanged next to this file). Added:
+#   - nested virtualization for VirtualBox, so KVM can run inside node1 and node2;
+#   - provisioning: KVM on node1/node2, SSH trust node1 -> node2, NFS on storage.
+# Use it with:  VAGRANT_VAGRANTFILE=Vagrantfile.provisioned vagrant up
+NODES = {
+  "node1"   => { ip: "192.168.56.101", memory: 4096, cpus: 2, role: :kvm },
+  "node2"   => { ip: "192.168.56.102", memory: 4096, cpus: 2, role: :kvm },
+  "storage" => { ip: "192.168.56.103", memory: 2048, cpus: 1, role: :storage },
+}.freeze
+
+Vagrant.configure("2") do |config|
+  config.vm.box = "ubuntu/focal64"
+
+  NODES.each do |name, spec|
+    config.vm.define name do |node|
+      node.vm.hostname = name
+      node.vm.network "private_network", ip: spec[:ip]
+      node.vm.provider "virtualbox" do |vb|
+        vb.name = "lab-#{name}"
+        vb.memory = spec[:memory]
+        vb.cpus = spec[:cpus]
+        vb.customize ["modifyvm", :id, "--nested-hw-virt", "on"] if spec[:role] == :kvm
+      end
+
+      if spec[:role] == :kvm
+        node.vm.provision "kvm", type: "shell", path: "../provision/install-kvm.sh"
+        node.vm.provision "ssh-trust", type: "shell", path: "../provision/setup-ssh-trust.sh",
+                                       args: [name], privileged: false
+      else
+        node.vm.provision "nfs", type: "shell", path: "../proxmox/setup-nfs-export.sh",
+                                 env: { "EXPORT_DIR" => "/srv/vsan",
+                                        "ALLOWED_CLIENTS" => "192.168.56.101 192.168.56.102" }
+      end
+    end
+  end
+end

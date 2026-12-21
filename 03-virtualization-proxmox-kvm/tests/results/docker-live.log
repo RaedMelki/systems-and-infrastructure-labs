@@ -1,0 +1,56 @@
+
+===== build test image (ubuntu:20.04 + vagrant user) =====
+RESULT: PASS (image build)
+
+===== install-kvm.sh on node1 (Ubuntu 20.04 container, no /dev/kvm) =====
+Created symlink /etc/systemd/system/sockets.target.wants/libvirtd-ro.socket → /lib/systemd/system/libvirtd-ro.socket.
+Created symlink /etc/systemd/system/multi-user.target.wants/libvirtd.service → /lib/systemd/system/libvirtd.service.
+Created symlink /etc/systemd/system/sockets.target.wants/libvirtd.socket → /lib/systemd/system/libvirtd.socket.
+Created symlink /etc/systemd/system/sockets.target.wants/libvirtd-admin.socket → /lib/systemd/system/libvirtd-admin.socket.
+INFO: Your CPU does not support KVM extensions
+KVM acceleration can NOT be used
+WARNING: KVM acceleration is NOT available in this machine.
+RESULT: PASS (install-kvm.sh exit 0 with REQUIRE_KVM=0)
+cpu-checker 0.7-1.1
+libvirt-clients 6.0.0-0ubuntu8.20
+libvirt-daemon-system 6.0.0-0ubuntu8.20
+qemu-kvm 1:4.2-3ubuntu6.30
+virtinst 1:2.2.1-3ubuntu2.2
+RESULT: PASS (vagrant user in libvirt and kvm groups)
+RESULT: PASS (REQUIRE_KVM=1 fails with exit 3 when KVM is not available (got 3))
+
+===== setup-ssh-trust.sh: node1 key -> node2, then a real SSH login =====
+node1: public key shared (the private key stays in /home/vagrant/.ssh)
+RESULT: PASS (node1 role)
+node2: node1 key authorized
+RESULT: PASS (node2 role)
+RESULT: PASS (node2 role is idempotent)
+700 /home/vagrant/.ssh
+600 /home/vagrant/.ssh/authorized_keys
+RESULT: PASS (only the public key is in the shared folder: node1.pub )
+ssh node1 -> node2: Warning: Permanently added 't-node2,172.19.0.3' (ECDSA) to the list of known hosts.
+t-node2
+RESULT: PASS (passwordless SSH node1 -> node2)
+
+===== setup-nfs-export.sh on storage =====
+RESULT: PASS (a subnet is refused (exit 2))
+/var/lib/dpkg/info/nfs-common.postinst: 49: systemctl: not found
+Setting up nfs-kernel-server (1:1.3.4-2.5ubuntu3.7) ...
+Creating config file /etc/default/nfs-kernel-server with new version
+Export line: /mnt/vsan 192.168.56.101(rw,sync,no_subtree_check,secure,root_squash) 192.168.56.102(rw,sync,no_subtree_check,secure,root_squash)
+/lab/proxmox/setup-nfs-export.sh: line 47: systemctl: command not found
+INFO: full run exit code 127 (127 = systemctl is not available in a plain container)
+nfs-kernel-server 1:1.3.4-2.5ubuntu3.7
+Export line: /mnt/vsan 192.168.56.101(rw,sync,no_subtree_check,secure,root_squash) 192.168.56.102(rw,sync,no_subtree_check,secure,root_squash)
+RESULT: PASS (export configured)
+/mnt/vsan 192.168.56.101(rw,sync,no_subtree_check,secure,root_squash) 192.168.56.102(rw,sync,no_subtree_check,secure,root_squash)
+RESULT: PASS (idempotent: 1 line for /mnt/vsan after 2 runs)
+RESULT: PASS (directory is 750 root:root (lab: 777 nobody:nogroup))
+RESULT: PASS (root_squash by default)
+exportfs: 192.168.56.101:/mnt/vsan: Operation not permitted
+exportfs: 192.168.56.102:/mnt/vsan: Operation not permitted
+INFO: exportfs -ra cannot load the export into the kernel here (no NFS server in a
+      container without the nfsd module), so the share was not mounted from a client.
+/mnt/vsan     	192.168.56.101(rw,wdelay,root_squash,no_subtree_check,sec=sys,rw,root_squash,no_all_squash)
+/mnt/vsan     	192.168.56.102(rw,wdelay,root_squash,no_subtree_check,sec=sys,rw,root_squash,no_all_squash)
+RESULT: PASS (exportfs parses the file: 2 client entries with root_squash)
