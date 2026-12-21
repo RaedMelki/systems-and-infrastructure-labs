@@ -91,8 +91,8 @@ if [[ "${DOCKER:-0}" == "1" ]]; then
     [[ "$fe" == "200" ]]; record $? "frontend http://127.0.0.1:4200/ returns $fe $title"
     pw_vars=$(dc exec -T spring-backend env | grep -ci password || true)
     [[ "$pw_vars" == "0" ]]; record $? "no variable with 'password' in the backend environment ($pw_vars found)"
-    echo "Note: the image's built-in datasource password differs from the random one in the secret,"
-    echo "so a working database connection shows that the password came from the secret file."
+    echo "Note: the database user appuser and its random password exist only in this stack's"
+    echo "secret file, so a working database connection shows that the secret was used."
     dc logs spring-backend 2>&1 | grep -E 'Started .* in|HikariPool-1 - Start completed' | sed 's/^.*| //' | cut -c1-160
     dc down -v; record $? "compose down"
     rm -f docker/compose/secrets/db_password.txt

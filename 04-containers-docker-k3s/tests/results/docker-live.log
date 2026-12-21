@@ -37,10 +37,10 @@ RESULT: PASS (user saved in PostgreSQL and read back (1))
 RESULT: PASS (CORS preflight from http://localhost:4200: Access-Control-Allow-Origin: http://localhost:4200)
 RESULT: PASS (frontend http://127.0.0.1:4200/ returns 200 <title>Frontend</title>)
 RESULT: PASS (no variable with 'password' in the backend environment (0 found))
-Note: the image's built-in datasource password differs from the random one in the secret,
-so a working database connection shows that the password came from the secret file.
-2026-12-21T16:04:40.592Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
-2026-12-21T16:04:42.225Z  INFO 1 --- [           main] c.e.userbackend.UserbackendApplication   : Started UserbackendApplication in 4.613 seconds (process runni
+Note: the database user appuser and its random password exist only in this stack's
+secret file, so a working database connection shows that the secret was used.
+2026-12-21T16:13:59.913Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-21T16:14:01.471Z  INFO 1 --- [           main] c.e.userbackend.UserbackendApplication   : Started UserbackendApplication in 4.824 seconds (process runni
  Container user-registration-angular-frontend-1 Stopping 
  Container user-registration-angular-frontend-1 Stopped 
  Container user-registration-angular-frontend-1 Removing 

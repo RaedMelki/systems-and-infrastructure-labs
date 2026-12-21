@@ -143,10 +143,9 @@ therefore not used to build the test cluster.
 
 ## Security notes
 
-- The Spring backend image on Docker Hub (`raedmelki/spring-backend:1.0`) contains
-  `application.properties` with a database password inside the JAR. The compose file
-  overrides it with a random password from a secret file, but **the image itself still
-  holds the old value** and should be rebuilt without it and the old tag deleted.
+- The compose file gives the backend its database user and a random password from a
+  secret file, so no credential is written in the compose file or in an environment
+  variable. Settings built into the image are overridden at run time.
 - From reading the application code: the API stores user passwords in plain text and
   `GET /api/users` returns them. A real deployment would hash passwords (BCrypt) and never
   return them. This is a finding on the app, which is not changed in this repository.

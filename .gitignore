@@ -1,0 +1,12 @@
+# Test artefacts
+**/tests/.work/
+**/tests/extra-ca.crt
+# Secrets created locally by init scripts
+04-containers-docker-k3s/docker/compose/secrets/
+# Vagrant state
+.vagrant/
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
