@@ -1,0 +1,115 @@
+
+PLAY [Install and enable Apache on the web clients] ****************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [client2]
+ok: [client1]
+
+TASK [Update the apt cache (at most once an hour)] *****************************
+ok: [client2]
+ok: [client1]
+
+TASK [Install Apache] **********************************************************
+ok: [client2]
+ok: [client1]
+
+TASK [Start Apache and enable it at boot] **************************************
+ok: [client2]
+ok: [client1]
+
+PLAY RECAP *********************************************************************
+client1                    : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+client2                    : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+PLAY [Create lab users, groups and shared group directories] *******************
+
+TASK [Gathering Facts] *********************************************************
+ok: [client1]
+ok: [client2]
+
+TASK [Create the groups] *******************************************************
+ok: [client1] => (item=reseau)
+ok: [client2] => (item=reseau)
+ok: [client1] => (item=systeme)
+ok: [client2] => (item=systeme)
+
+TASK [Create the users (no password set; accounts stay locked until an admin sets one)] ***
+ok: [client2] => (item={'name': 'etudiant1', 'group': 'reseau'})
+ok: [client1] => (item={'name': 'etudiant1', 'group': 'reseau'})
+ok: [client2] => (item={'name': 'etudiant2', 'group': 'reseau'})
+ok: [client1] => (item={'name': 'etudiant2', 'group': 'reseau'})
+ok: [client1] => (item={'name': 'etudiant3', 'group': 'systeme'})
+ok: [client2] => (item={'name': 'etudiant3', 'group': 'systeme'})
+
+TASK [Make each home directory private (700)] **********************************
+ok: [client2] => (item={'name': 'etudiant1', 'group': 'reseau'})
+ok: [client1] => (item={'name': 'etudiant1', 'group': 'reseau'})
+ok: [client1] => (item={'name': 'etudiant2', 'group': 'reseau'})
+ok: [client2] => (item={'name': 'etudiant2', 'group': 'reseau'})
+ok: [client1] => (item={'name': 'etudiant3', 'group': 'systeme'})
+ok: [client2] => (item={'name': 'etudiant3', 'group': 'systeme'})
+
+TASK [Create one shared directory per group (770)] *****************************
+ok: [client2] => (item=reseau)
+ok: [client1] => (item=reseau)
+ok: [client2] => (item=systeme)
+ok: [client1] => (item=systeme)
+
+PLAY RECAP *********************************************************************
+client1                    : ok=9    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+client2                    : ok=9    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+PLAY [Serve a site over HTTPS with a self-signed certificate] ******************
+
+TASK [Gathering Facts] *********************************************************
+ok: [client1]
+ok: [client2]
+
+TASK [Install Apache and OpenSSL] **********************************************
+ok: [client2]
+ok: [client1]
+
+TASK [Create the certificate directory (root only)] ****************************
+ok: [client2]
+ok: [client1]
+
+TASK [Generate a self-signed certificate (once)] *******************************
+ok: [client1]
+ok: [client2]
+
+TASK [Restrict the private key to root] ****************************************
+ok: [client2]
+ok: [client1]
+
+TASK [Create the site root] ****************************************************
+ok: [client1]
+ok: [client2]
+
+TASK [Publish a test page] *****************************************************
+ok: [client1]
+ok: [client2]
+
+TASK [Enable the SSL and headers modules] **************************************
+ok: [client1] => (item=ssl)
+ok: [client2] => (item=ssl)
+ok: [client1] => (item=headers)
+ok: [client2] => (item=headers)
+
+TASK [Install the HTTPS virtual host] ******************************************
+ok: [client1]
+ok: [client2]
+
+TASK [Enable the HTTPS virtual host] *******************************************
+ok: [client1]
+ok: [client2]
+
+TASK [Check the Apache configuration before reloading] *************************
+ok: [client1]
+ok: [client2]
+
+PLAY RECAP *********************************************************************
+client1                    : ok=20   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+client2                    : ok=20   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

@@ -1,0 +1,21 @@
+WARNING  /opt/venv/lib/python3.13/site-packages/ansible/_internal/_ssh/_ssh_agent.py:17 CryptographyDeprecationWarning DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+WARNING  /opt/venv/lib/python3.13/site-packages/ansible/_internal/_ssh/_ssh_agent.py:17 CryptographyDeprecationWarning DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+WARNING  /opt/venv/lib/python3.13/site-packages/ansible/_internal/_ssh/_ssh_agent.py:17 CryptographyDeprecationWarning DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+WARNING  /opt/venv/lib/python3.13/site-packages/ansible/_internal/_ssh/_ssh_agent.py:17 CryptographyDeprecationWarning DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+WARNING  Listing 3 violation(s) that are fatal
+fqcn[action-core]: Use FQCN for builtin module actions (apt).
+playbooks/original/install_apache.yml:8:7 Use `ansible.builtin.apt` or `ansible.legacy.apt` instead.
+
+fqcn[action-core]: Use FQCN for builtin module actions (apt).
+playbooks/original/install_apache.yml:12:7 Use `ansible.builtin.apt` or `ansible.legacy.apt` instead.
+
+fqcn[action-core]: Use FQCN for builtin module actions (service).
+playbooks/original/install_apache.yml:17:7 Use `ansible.builtin.service` or `ansible.legacy.service` instead.
+
+Read documentation for instructions on how to ignore specific rule violations.
+
+# Rule Violation Summary
+
+  3 fqcn profile:production tags:formatting
+
+Failed: 3 failure(s), 0 warning(s) in 1 files processed of 1 encountered. Last profile that met the validation criteria was 'shared'. Rating: 4/5 star

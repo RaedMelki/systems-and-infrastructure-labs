@@ -1,0 +1,6 @@
+---
+# The original playbook is a verbatim transcription and is not "fixed" on
+# purpose; its maintained copy is playbooks/install_apache.yml.
+exclude_paths:
+  - playbooks/original/
+  - tests/

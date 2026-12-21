@@ -1,0 +1,40 @@
+--- client1
+active
+active
+enabled
+uid=1002(etudiant1) gid=1004(etudiant1) groups=1004(etudiant1),1002(reseau)
+uid=1004(etudiant3) gid=1006(etudiant3) groups=1006(etudiant3),1003(systeme)
+drwxrwx--- root:reseau /srv/reseau
+drwxrwx--- root:systeme /srv/systeme
+drwx------ etudiant1:etudiant1 /home/etudiant1
+etudiant1 -> /srv/reseau (expect allowed):
+allowed
+etudiant1 -> /srv/systeme (expect denied):
+denied
+HTTP on :80 redirects to HTTPS:
+301 -> https://myapp.lab/
+HTTPS page (self-signed certificate pinned with --cacert):
+<h1>myapp.lab</h1>
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+MySQL rows after restore:
+3
+--- client2
+active
+active
+enabled
+uid=1002(etudiant1) gid=1004(etudiant1) groups=1004(etudiant1),1002(reseau)
+uid=1004(etudiant3) gid=1006(etudiant3) groups=1006(etudiant3),1003(systeme)
+drwxrwx--- root:reseau /srv/reseau
+drwxrwx--- root:systeme /srv/systeme
+drwx------ etudiant1:etudiant1 /home/etudiant1
+etudiant1 -> /srv/reseau (expect allowed):
+allowed
+etudiant1 -> /srv/systeme (expect denied):
+denied
+HTTP on :80 redirects to HTTPS:
+301 -> https://myapp.lab/
+HTTPS page (self-signed certificate pinned with --cacert):
+<h1>myapp.lab</h1>
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+MySQL rows after restore:
+3

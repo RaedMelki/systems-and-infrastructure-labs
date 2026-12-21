@@ -1,0 +1,84 @@
+---
+# RECONSTRUCTED from the MySQL lab (report dated 12 Nov 2025): create
+# students_db with an `etudiants` table and three rows, dump it with mysqldump,
+# drop it, restore it from the dump and check the rows are back.
+# The lab used sudo mysql (root through the auth_socket plugin); so does this.
+# This is a backup/restore DRILL: it deliberately drops and restores the database.
+- name: MySQL backup and restore drill
+  hosts: clients
+  become: true
+
+  vars:
+    db_name: students_db
+    backup_dir: /var/backups/mysql
+    backup_file: "{{ backup_dir }}/{{ db_name }}_backup.sql"
+    students: [Student One, Student Two, Student Three]
+
+  tasks:
+    - name: Install MySQL server
+      ansible.builtin.apt:
+        name: mysql-server
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Start MySQL and enable it at boot
+      ansible.builtin.service:
+        name: mysql
+        state: started
+        enabled: true
+
+    - name: Create the database, the table and the sample rows (only if the table is empty)
+      ansible.builtin.command:
+        argv:
+          - mysql
+          - -e
+          - >-
+            CREATE DATABASE IF NOT EXISTS {{ db_name }};
+            CREATE TABLE IF NOT EXISTS {{ db_name }}.etudiants
+            (id INT AUTO_INCREMENT PRIMARY KEY, nom VARCHAR(50) NOT NULL);
+            INSERT INTO {{ db_name }}.etudiants (nom)
+            SELECT * FROM (SELECT '{{ students | join("' AS n UNION ALL SELECT '") }}' AS n) AS s
+            WHERE NOT EXISTS (SELECT 1 FROM {{ db_name }}.etudiants);
+            SELECT ROW_COUNT();
+          - -N
+          - -B
+      register: seed
+      changed_when: seed.stdout_lines[-1] | int > 0
+
+    - name: Create the backup directory (root only)
+      ansible.builtin.file:
+        path: "{{ backup_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Back up the database with mysqldump
+      ansible.builtin.shell:
+        cmd: "set -o pipefail && mysqldump --databases {{ db_name }} --single-transaction > {{ backup_file }}"
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Drop the database (simulated loss)
+      ansible.builtin.command:
+        argv: [mysql, -e, "DROP DATABASE {{ db_name }};"]
+      changed_when: true
+
+    - name: Restore the database from the dump
+      ansible.builtin.shell:
+        cmd: "mysql < {{ backup_file }}"
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Count the restored rows
+      ansible.builtin.command:
+        argv: [mysql, -N, -B, -e, "SELECT COUNT(*) FROM {{ db_name }}.etudiants;"]
+      register: restored
+      changed_when: false
+
+    - name: Check that every row came back
+      ansible.builtin.assert:
+        that: restored.stdout | int == students | length
+        success_msg: "Restore OK: {{ restored.stdout }} rows in {{ db_name }}.etudiants"
+        fail_msg: "Restore FAILED: expected {{ students | length }} rows, found {{ restored.stdout }}"

@@ -1,0 +1,23 @@
+
+PLAY [Install Apache on client VMs] ********************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [client2]
+ok: [client1]
+
+TASK [Update apt cache] ********************************************************
+ok: [client1]
+ok: [client2]
+
+TASK [Install Apache] **********************************************************
+changed: [client1]
+changed: [client2]
+
+TASK [Start and enable Apache] *************************************************
+changed: [client1]
+changed: [client2]
+
+PLAY RECAP *********************************************************************
+client1                    : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+client2                    : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

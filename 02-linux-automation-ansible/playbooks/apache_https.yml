@@ -1,0 +1,106 @@
+---
+# RECONSTRUCTED from the Apache SSL lab (report dated 12 Nov 2025): Apache
+# serves a site over HTTPS for a local domain with a self-signed certificate.
+# The lab's command notes used: a2enmod ssl, openssl req -x509 ..., systemctl reload apache2.
+# A self-signed certificate is for a lab only; use a CA-signed one in production.
+- name: Serve a site over HTTPS with a self-signed certificate
+  hosts: clients
+  become: true
+
+  vars:
+    site_domain: myapp.lab
+    site_root: /var/www/myapp
+    tls_dir: /etc/ssl/myapp
+
+  tasks:
+    - name: Install Apache and OpenSSL
+      ansible.builtin.apt:
+        name: [apache2, openssl]
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Create the certificate directory (root only)
+      ansible.builtin.file:
+        path: "{{ tls_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Generate a self-signed certificate (once)
+      ansible.builtin.command:
+        argv:
+          - openssl
+          - req
+          - -x509
+          - -newkey
+          - rsa:2048
+          - -nodes
+          - -days
+          - "365"
+          - -subj
+          - "/CN={{ site_domain }}"
+          - -addext
+          - "subjectAltName=DNS:{{ site_domain }}"
+          - -keyout
+          - "{{ tls_dir }}/{{ site_domain }}.key"
+          - -out
+          - "{{ tls_dir }}/{{ site_domain }}.crt"
+        creates: "{{ tls_dir }}/{{ site_domain }}.crt"
+
+    - name: Restrict the private key to root
+      ansible.builtin.file:
+        path: "{{ tls_dir }}/{{ site_domain }}.key"
+        owner: root
+        group: root
+        mode: "0600"
+
+    - name: Create the site root
+      ansible.builtin.file:
+        path: "{{ site_root }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Publish a test page
+      ansible.builtin.template:
+        src: index.html.j2
+        dest: "{{ site_root }}/index.html"
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Enable the SSL and headers modules
+      ansible.builtin.command:
+        cmd: "a2enmod {{ item }}"
+        creates: "/etc/apache2/mods-enabled/{{ item }}.load"
+      loop: [ssl, headers]
+      notify: Reload Apache
+
+    - name: Install the HTTPS virtual host
+      ansible.builtin.template:
+        src: myapp-ssl.conf.j2
+        dest: /etc/apache2/sites-available/myapp-ssl.conf
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Reload Apache
+
+    - name: Enable the HTTPS virtual host
+      ansible.builtin.command:
+        cmd: a2ensite myapp-ssl
+        creates: /etc/apache2/sites-enabled/myapp-ssl.conf
+      notify: Reload Apache
+
+    - name: Check the Apache configuration before reloading
+      ansible.builtin.command:
+        cmd: apache2ctl configtest
+      changed_when: false
+
+  handlers:
+    - name: Reload Apache
+      ansible.builtin.service:
+        name: apache2
+        state: reloaded

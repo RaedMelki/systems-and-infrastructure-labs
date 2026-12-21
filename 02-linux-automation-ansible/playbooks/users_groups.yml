@@ -1,0 +1,52 @@
+---
+# RECONSTRUCTED from the Linux users and permissions lab (report dated 20 Oct 2025):
+# three users, two groups, private home directories (700) and one shared
+# directory per group (770, owned by root and the group).
+# The lab did these steps by hand with adduser/groupadd/mkdir/chown/chmod.
+- name: Create lab users, groups and shared group directories
+  hosts: clients
+  become: true
+
+  vars:
+    lab_groups:
+      - reseau
+      - systeme
+    lab_users:
+      - { name: etudiant1, group: reseau }
+      - { name: etudiant2, group: reseau }
+      - { name: etudiant3, group: systeme }
+
+  tasks:
+    - name: Create the groups
+      ansible.builtin.group:
+        name: "{{ item }}"
+        state: present
+      loop: "{{ lab_groups }}"
+
+    - name: Create the users (no password set; accounts stay locked until an admin sets one)
+      ansible.builtin.user:
+        name: "{{ item.name }}"
+        groups: "{{ item.group }}"
+        append: true
+        shell: /bin/bash
+        create_home: true
+        password_lock: true
+      loop: "{{ lab_users }}"
+
+    - name: Make each home directory private (700)
+      ansible.builtin.file:
+        path: "/home/{{ item.name }}"
+        state: directory
+        owner: "{{ item.name }}"
+        group: "{{ item.name }}"
+        mode: "0700"
+      loop: "{{ lab_users }}"
+
+    - name: Create one shared directory per group (770)
+      ansible.builtin.file:
+        path: "/srv/{{ item }}"
+        state: directory
+        owner: root
+        group: "{{ item }}"
+        mode: "0770"
+      loop: "{{ lab_groups }}"

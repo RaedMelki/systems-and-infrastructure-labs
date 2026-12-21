@@ -1,0 +1,6 @@
+# Inventory used in the lab, transcribed from /etc/ansible/hosts (report step 7).
+# The lab used two Ubuntu 24.04 VMs on a private network. The real addresses
+# are replaced by example addresses; set your own before use.
+[clients]
+client1 ansible_host=192.168.56.21 ansible_user=labadmin
+client2 ansible_host=192.168.56.22 ansible_user=labadmin

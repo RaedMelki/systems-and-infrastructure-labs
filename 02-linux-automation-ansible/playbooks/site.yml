@@ -1,0 +1,9 @@
+---
+- name: Apache
+  ansible.builtin.import_playbook: install_apache.yml
+- name: Users and groups
+  ansible.builtin.import_playbook: users_groups.yml
+- name: Apache over HTTPS
+  ansible.builtin.import_playbook: apache_https.yml
+- name: MySQL backup and restore drill
+  ansible.builtin.import_playbook: mysql_backup_restore.yml

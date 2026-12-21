@@ -1,0 +1,23 @@
+# Managed by Ansible (playbooks/apache_https.yml)
+<VirtualHost *:80>
+    ServerName {{ site_domain }}
+    Redirect permanent / https://{{ site_domain }}/
+</VirtualHost>
+
+<VirtualHost *:443>
+    ServerName {{ site_domain }}
+    DocumentRoot {{ site_root }}
+
+    SSLEngine on
+    SSLCertificateFile {{ tls_dir }}/{{ site_domain }}.crt
+    SSLCertificateKeyFile {{ tls_dir }}/{{ site_domain }}.key
+    SSLProtocol -all +TLSv1.2 +TLSv1.3
+
+    Header always set Strict-Transport-Security "max-age=31536000"
+    Header always set X-Content-Type-Options "nosniff"
+
+    <Directory {{ site_root }}>
+        Options -Indexes
+        Require all granted
+    </Directory>
+</VirtualHost>

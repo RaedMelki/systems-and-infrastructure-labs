@@ -1,0 +1,157 @@
+
+PLAY [Install and enable Apache on the web clients] ****************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [client1]
+ok: [client2]
+
+TASK [Update the apt cache (at most once an hour)] *****************************
+ok: [client2]
+ok: [client1]
+
+TASK [Install Apache] **********************************************************
+ok: [client2]
+ok: [client1]
+
+TASK [Start Apache and enable it at boot] **************************************
+ok: [client1]
+ok: [client2]
+
+PLAY [Create lab users, groups and shared group directories] *******************
+
+TASK [Gathering Facts] *********************************************************
+ok: [client1]
+ok: [client2]
+
+TASK [Create the groups] *******************************************************
+changed: [client1] => (item=reseau)
+changed: [client2] => (item=reseau)
+changed: [client1] => (item=systeme)
+changed: [client2] => (item=systeme)
+
+TASK [Create the users (no password set; accounts stay locked until an admin sets one)] ***
+changed: [client1] => (item={'name': 'etudiant1', 'group': 'reseau'})
+changed: [client2] => (item={'name': 'etudiant1', 'group': 'reseau'})
+changed: [client2] => (item={'name': 'etudiant2', 'group': 'reseau'})
+changed: [client1] => (item={'name': 'etudiant2', 'group': 'reseau'})
+changed: [client2] => (item={'name': 'etudiant3', 'group': 'systeme'})
+changed: [client1] => (item={'name': 'etudiant3', 'group': 'systeme'})
+
+TASK [Make each home directory private (700)] **********************************
+changed: [client1] => (item={'name': 'etudiant1', 'group': 'reseau'})
+changed: [client2] => (item={'name': 'etudiant1', 'group': 'reseau'})
+changed: [client1] => (item={'name': 'etudiant2', 'group': 'reseau'})
+changed: [client2] => (item={'name': 'etudiant2', 'group': 'reseau'})
+changed: [client1] => (item={'name': 'etudiant3', 'group': 'systeme'})
+changed: [client2] => (item={'name': 'etudiant3', 'group': 'systeme'})
+
+TASK [Create one shared directory per group (770)] *****************************
+changed: [client2] => (item=reseau)
+changed: [client1] => (item=reseau)
+changed: [client2] => (item=systeme)
+changed: [client1] => (item=systeme)
+
+PLAY [Serve a site over HTTPS with a self-signed certificate] ******************
+
+TASK [Gathering Facts] *********************************************************
+ok: [client1]
+ok: [client2]
+
+TASK [Install Apache and OpenSSL] **********************************************
+ok: [client1]
+ok: [client2]
+
+TASK [Create the certificate directory (root only)] ****************************
+changed: [client2]
+changed: [client1]
+
+TASK [Generate a self-signed certificate (once)] *******************************
+changed: [client1]
+changed: [client2]
+
+TASK [Restrict the private key to root] ****************************************
+ok: [client2]
+ok: [client1]
+
+TASK [Create the site root] ****************************************************
+changed: [client2]
+changed: [client1]
+
+TASK [Publish a test page] *****************************************************
+changed: [client2]
+changed: [client1]
+
+TASK [Enable the SSL and headers modules] **************************************
+changed: [client1] => (item=ssl)
+changed: [client2] => (item=ssl)
+changed: [client1] => (item=headers)
+changed: [client2] => (item=headers)
+
+TASK [Install the HTTPS virtual host] ******************************************
+changed: [client1]
+changed: [client2]
+
+TASK [Enable the HTTPS virtual host] *******************************************
+changed: [client1]
+changed: [client2]
+
+TASK [Check the Apache configuration before reloading] *************************
+ok: [client1]
+ok: [client2]
+
+RUNNING HANDLER [Reload Apache] ************************************************
+changed: [client1]
+changed: [client2]
+
+PLAY [MySQL backup and restore drill] ******************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [client1]
+ok: [client2]
+
+TASK [Install MySQL server] ****************************************************
+changed: [client1]
+changed: [client2]
+
+TASK [Start MySQL and enable it at boot] ***************************************
+changed: [client2]
+changed: [client1]
+
+TASK [Create the database, the table and the sample rows (only if the table is empty)] ***
+changed: [client1]
+changed: [client2]
+
+TASK [Create the backup directory (root only)] *********************************
+changed: [client2]
+changed: [client1]
+
+TASK [Back up the database with mysqldump] *************************************
+changed: [client1]
+changed: [client2]
+
+TASK [Drop the database (simulated loss)] **************************************
+changed: [client2]
+changed: [client1]
+
+TASK [Restore the database from the dump] **************************************
+changed: [client1]
+changed: [client2]
+
+TASK [Count the restored rows] *************************************************
+ok: [client2]
+ok: [client1]
+
+TASK [Check that every row came back] ******************************************
+ok: [client1] => {
+    "changed": false,
+    "msg": "Restore OK: 3 rows in students_db.etudiants"
+}
+ok: [client2] => {
+    "changed": false,
+    "msg": "Restore OK: 3 rows in students_db.etudiants"
+}
+
+PLAY RECAP *********************************************************************
+client1                    : ok=31   changed=19   unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+client2                    : ok=31   changed=19   unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
