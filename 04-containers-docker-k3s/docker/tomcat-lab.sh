@@ -17,7 +17,7 @@ KEEP=false
 cleanup() { if [[ "$KEEP" == false ]]; then docker rm -f "$NAME" >/dev/null 2>&1 || true; fi; }
 trap cleanup EXIT
 
-docker pull -q "$IMAGE"
+docker image inspect "$IMAGE" >/dev/null 2>&1 || docker pull -q "$IMAGE"   # pull only when missing
 docker rm -f "$NAME" >/dev/null 2>&1 || true
 docker run -d -p "${HOST}:${PORT}:8080" --name "$NAME" "$IMAGE" >/dev/null
 docker exec "$NAME" sh -c 'cp -r webapps.dist/* webapps/'

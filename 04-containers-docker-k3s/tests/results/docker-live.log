@@ -1,60 +1,99 @@
 
 ===== Docker: tomcat-lab.sh =====
-docker.io/library/tomcat:10.1-jre17
 OK: http://127.0.0.1:3355/ returned 200 <title>Apache Tomcat/10.1.63</title>
 NAMES      IMAGE               STATUS         PORTS
-tomcat01   tomcat:10.1-jre17   Up 3 seconds   127.0.0.1:3355->8080/tcp
+tomcat01   tomcat:10.1-jre17   Up 9 seconds   127.0.0.1:3355->8080/tcp
 RESULT: PASS (tomcat-lab.sh)
 
-===== Docker Compose: user-registration stack with the lab's Docker Hub images =====
+===== Docker Compose: registration stack built from source (app/) =====
 Created secrets/db_password.txt
+ Image lab-registration-web:local Building 
+ Image lab-registration-api:local Building 
+ Image lab-registration-web:local Built 
+ Image lab-registration-api:local Built 
+RESULT: PASS (images built locally from app/api and app/web)
  Network user-registration_backend Creating 
+ Network user-registration_frontend Creating 
  Volume user-registration_pgdata Creating 
  Volume user-registration_pgdata Created 
+ Network user-registration_frontend Created 
  Network user-registration_backend Created 
  Container user-registration-postgres-1 Creating 
  Container user-registration-postgres-1 Created 
- Container user-registration-spring-backend-1 Creating 
- Container user-registration-spring-backend-1 Created 
- Container user-registration-angular-frontend-1 Creating 
- Container user-registration-angular-frontend-1 Created 
+ Container user-registration-api-1 Creating 
+ Container user-registration-api-1 Created 
+ Container user-registration-web-1 Creating 
+ Container user-registration-web-1 Created 
  Container user-registration-postgres-1 Starting 
  Container user-registration-postgres-1 Started 
  Container user-registration-postgres-1 Waiting 
  Container user-registration-postgres-1 Healthy 
- Container user-registration-spring-backend-1 Starting 
- Container user-registration-spring-backend-1 Started 
- Container user-registration-angular-frontend-1 Starting 
- Container user-registration-angular-frontend-1 Started 
-RESULT: PASS (compose up)
-SERVICE            IMAGE                            STATUS
-angular-frontend   raedmelki/angular-frontend:1.1   Up 6 seconds
-postgres           postgres:16-alpine               Up 12 seconds (healthy)
-spring-backend     raedmelki/spring-backend:1.0     Up 6 seconds
-RESULT: PASS (GET /api/users returns 200)
-POST 200
-RESULT: PASS (user saved in PostgreSQL and read back (1))
-RESULT: PASS (CORS preflight from http://localhost:4200: Access-Control-Allow-Origin: http://localhost:4200)
-RESULT: PASS (frontend http://127.0.0.1:4200/ returns 200 <title>Frontend</title>)
-RESULT: PASS (no variable with 'password' in the backend environment (0 found))
-Note: the database user appuser and its random password exist only in this stack's
-secret file, so a working database connection shows that the secret was used.
-2026-12-21T16:13:59.913Z  INFO 1 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
-2026-12-21T16:14:01.471Z  INFO 1 --- [           main] c.e.userbackend.UserbackendApplication   : Started UserbackendApplication in 4.824 seconds (process runni
- Container user-registration-angular-frontend-1 Stopping 
- Container user-registration-angular-frontend-1 Stopped 
- Container user-registration-angular-frontend-1 Removing 
- Container user-registration-angular-frontend-1 Removed 
- Container user-registration-spring-backend-1 Stopping 
- Container user-registration-spring-backend-1 Stopped 
- Container user-registration-spring-backend-1 Removing 
- Container user-registration-spring-backend-1 Removed 
+ Container user-registration-api-1 Starting 
+ Container user-registration-api-1 Started 
+ Container user-registration-api-1 Waiting 
+ Container user-registration-api-1 Healthy 
+ Container user-registration-web-1 Starting 
+ Container user-registration-web-1 Started 
+ Container user-registration-web-1 Waiting 
+ Container user-registration-postgres-1 Waiting 
+ Container user-registration-api-1 Waiting 
+ Container user-registration-api-1 Healthy 
+ Container user-registration-postgres-1 Healthy 
+ Container user-registration-web-1 Healthy 
+RESULT: PASS (compose up, all services healthy)
+SERVICE    IMAGE                        STATUS                    PORTS
+api        lab-registration-api:local   Up 16 seconds (healthy)   8080/tcp
+postgres   postgres:16-alpine           Up 22 seconds (healthy)   5432/tcp
+web        lab-registration-web:local   Up 5 seconds (healthy)    127.0.0.1:8080->80/tcp
+RESULT: PASS (GET /api/health through the web tier returns 200)
+RESULT: PASS (web page served: <title>User registration lab</title>)
+RESULT: PASS (POST a synthetic user returns 201)
+RESULT: PASS (same e-mail again is refused with 409)
+RESULT: PASS (a password field is refused with 400 (the app stores no passwords))
+RESULT: PASS (invalid e-mail refused with 400)
+RESULT: PASS (user stored in PostgreSQL and read back (1))
+
+===== Docker Compose: isolation and secrets =====
+RESULT: PASS (API has no published port ({}))
+RESULT: PASS (API container has no route out (internal network))
+RESULT: PASS (API root filesystem is read-only)
+RESULT: PASS (password value not in the API environment (0 found))
+RESULT: PASS (password value not in either image (0 found))
+registration API listening on :8080
+
+===== Docker Compose: data survives an API restart (schema never dropped) =====
+ Container user-registration-api-1 Restarting 
+ Container user-registration-api-1 Started 
+ Container user-registration-postgres-1 Running 
+ Container user-registration-api-1 Running 
+ Container user-registration-web-1 Running 
+ Container user-registration-postgres-1 Waiting 
+ Container user-registration-postgres-1 Healthy 
+ Container user-registration-api-1 Waiting 
+ Container user-registration-api-1 Healthy 
+ Container user-registration-postgres-1 Waiting 
+ Container user-registration-api-1 Waiting 
+ Container user-registration-web-1 Waiting 
+ Container user-registration-api-1 Healthy 
+ Container user-registration-web-1 Healthy 
+ Container user-registration-postgres-1 Healthy 
+RESULT: PASS (after restart, the user is still there (1))
+ Container user-registration-web-1 Stopping 
+ Container user-registration-web-1 Stopped 
+ Container user-registration-web-1 Removing 
+ Container user-registration-web-1 Removed 
+ Container user-registration-api-1 Stopping 
+ Container user-registration-api-1 Stopped 
+ Container user-registration-api-1 Removing 
+ Container user-registration-api-1 Removed 
  Container user-registration-postgres-1 Stopping 
  Container user-registration-postgres-1 Stopped 
  Container user-registration-postgres-1 Removing 
  Container user-registration-postgres-1 Removed 
+ Network user-registration_frontend Removing 
  Volume user-registration_pgdata Removing 
  Network user-registration_backend Removing 
  Volume user-registration_pgdata Removed 
+ Network user-registration_frontend Removed 
  Network user-registration_backend Removed 
 RESULT: PASS (compose down)

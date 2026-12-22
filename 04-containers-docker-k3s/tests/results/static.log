@@ -9,5 +9,8 @@ RESULT: PASS (kubeconform)
 ===== shellcheck =====
 RESULT: PASS (shellcheck)
 
+===== Python API (syntax) =====
+RESULT: PASS (py_compile app/api/app.py)
+
 ===== docker compose config =====
 RESULT: PASS (compose config)

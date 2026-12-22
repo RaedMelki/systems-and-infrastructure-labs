@@ -6,7 +6,8 @@
 #   Live tests run when their tools are available:
 #     K3S=1     apply the manifests to a cluster and run k3s/scripts/verify.sh, a self-heal
 #               test and a node-drain test. KUBECTL sets the kubectl command.
-#     DOCKER=1  run docker/tomcat-lab.sh and start the compose stack, then call the API.
+#     DOCKER=1  run docker/tomcat-lab.sh, then build and test the registration stack (app/).
+#               Optional: APT_HTTPS_PROXY and EXTRA_CA_FILE for builds behind a TLS proxy.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 R=tests/results; mkdir -p "$R"
@@ -23,6 +24,8 @@ record() { if [[ $1 -eq 0 ]]; then echo "RESULT: PASS ($2)"; else echo "RESULT: 
   kubeconform -strict -summary -kubernetes-version 1.34.0 k3s/manifests; record $? kubeconform
   step "shellcheck"
   shellcheck k3s/scripts/*.sh docker/*.sh docker/compose/*.sh tests/run.sh; record $? shellcheck
+  step "Python API (syntax)"
+  python3 -m py_compile app/api/app.py; record $? "py_compile app/api/app.py"
   step "docker compose config"
   mkdir -p docker/compose/secrets && [[ -s docker/compose/secrets/db_password.txt ]] || \
     printf 'placeholder-for-config-check' > docker/compose/secrets/db_password.txt
@@ -69,33 +72,51 @@ if [[ "${DOCKER:-0}" == "1" ]]; then
     step "Docker: tomcat-lab.sh"
     ./docker/tomcat-lab.sh; record $? "tomcat-lab.sh"
 
-    step "Docker Compose: user-registration stack with the lab's Docker Hub images"
+    step "Docker Compose: registration stack built from source (app/)"
     rm -f docker/compose/secrets/db_password.txt
     ./docker/compose/init-secrets.sh
     dc() { docker compose -f docker/compose/docker-compose.yml "$@"; }
-    dc up -d --quiet-pull; record $? "compose up"
-    for _ in $(seq 1 60); do
-      code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/api/users || true)
-      [[ "$code" == "200" ]] && break; sleep 3
-    done
-    dc ps --format 'table {{.Service}}\t{{.Image}}\t{{.Status}}'
-    [[ "$code" == "200" ]]; record $? "GET /api/users returns $code"
-    body='{"name":"Test User","email":"test.user@example.com","password":"dummy-test-value"}'
-    curl -s -o /dev/null -w 'POST %{http_code}\n' -H 'Content-Type: application/json' \
-      -H 'Origin: http://localhost:4200' -d "$body" http://127.0.0.1:8080/api/users
-    cnt=$(curl -s http://127.0.0.1:8080/api/users | grep -o '"email":"test.user@example.com"' | wc -l)
-    [[ $cnt -ge 1 ]]; record $? "user saved in PostgreSQL and read back ($cnt)"
-    cors=$(curl -s -o /dev/null -D - -X OPTIONS http://127.0.0.1:8080/api/users \
-      -H 'Origin: http://localhost:4200' -H 'Access-Control-Request-Method: POST' | grep -i '^access-control-allow-origin' | tr -d '\r')
-    [[ -n "$cors" ]]; record $? "CORS preflight from http://localhost:4200: ${cors:-none}"
-    fe=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4200/)
-    title=$(curl -s http://127.0.0.1:4200/ | grep -o '<title>[^<]*</title>')
-    [[ "$fe" == "200" ]]; record $? "frontend http://127.0.0.1:4200/ returns $fe $title"
-    pw_vars=$(dc exec -T spring-backend env | grep -ci password || true)
-    [[ "$pw_vars" == "0" ]]; record $? "no variable with 'password' in the backend environment ($pw_vars found)"
-    echo "Note: the database user appuser and its random password exist only in this stack's"
-    echo "secret file, so a working database connection shows that the secret was used."
-    dc logs spring-backend 2>&1 | grep -E 'Started .* in|HikariPool-1 - Start completed' | sed 's/^.*| //' | cut -c1-160
+    : > app/api/extra-ca.crt; [[ -n "${EXTRA_CA_FILE:-}" ]] && cp "$EXTRA_CA_FILE" app/api/extra-ca.crt
+    proxy_args=(); [[ -n "${APT_HTTPS_PROXY:-}" ]] && proxy_args=(--build-arg "HTTPS_PROXY=$APT_HTTPS_PROXY")
+    dc build -q "${proxy_args[@]}"; record $? "images built locally from app/api and app/web"
+    rm -f app/api/extra-ca.crt
+    dc up -d --wait --quiet-pull; record $? "compose up, all services healthy"
+    dc ps --format 'table {{.Service}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
+    W=http://127.0.0.1:8080
+    code=$(curl -s -o /dev/null -w '%{http_code}' "$W/api/health")
+    [[ "$code" == "200" ]]; record $? "GET /api/health through the web tier returns $code"
+    title=$(curl -s "$W/" | grep -o '<title>[^<]*</title>')
+    [[ -n "$title" ]]; record $? "web page served: $title"
+    post() { curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d "$1" "$W/api/users"; }
+    c1=$(post '{"name":"Test User","email":"test.user@example.com"}')
+    [[ "$c1" == "201" ]]; record $? "POST a synthetic user returns $c1"
+    c2=$(post '{"name":"Test User","email":"test.user@example.com"}')
+    [[ "$c2" == "409" ]]; record $? "same e-mail again is refused with $c2"
+    c3=$(post '{"name":"Test User 2","email":"test.user2@example.com","password":"x"}')
+    [[ "$c3" == "400" ]]; record $? "a password field is refused with $c3 (the app stores no passwords)"
+    c4=$(post '{"name":"Bad","email":"not-an-email"}')
+    [[ "$c4" == "400" ]]; record $? "invalid e-mail refused with $c4"
+    cnt=$(curl -s "$W/api/users" | grep -o '"email": "test.user@example.com"' | wc -l)
+    [[ $cnt -eq 1 ]]; record $? "user stored in PostgreSQL and read back ($cnt)"
+
+    step "Docker Compose: isolation and secrets"
+    pb=$(docker inspect -f '{{json .HostConfig.PortBindings}}' "$(dc ps -q api)")
+    [[ "$pb" == "{}" || "$pb" == "null" ]]; record $? "API has no published port ($pb)"
+    ! dc exec -T api python -c "import urllib.request; urllib.request.urlopen('https://pypi.org', timeout=5)" >/dev/null 2>&1
+    record $? "API container has no route out (internal network)"
+    ! dc exec -T api sh -c 'touch /app/write-test' >/dev/null 2>&1; record $? "API root filesystem is read-only"
+    secret=$(cat docker/compose/secrets/db_password.txt)
+    envhits=$(dc exec -T api env | grep -cF -- "$secret" || true)
+    [[ "$envhits" == "0" ]]; record $? "password value not in the API environment ($envhits found)"
+    imghits=$( { docker save lab-registration-api:local; docker save lab-registration-web:local; } | grep -caF -- "$secret" || true)
+    [[ "$imghits" == "0" ]]; record $? "password value not in either image ($imghits found)"
+    unset secret
+    dc logs api 2>&1 | grep -v 'GET\|POST' | sed 's/^.*| //' | head -3
+
+    step "Docker Compose: data survives an API restart (schema never dropped)"
+    dc restart api >/dev/null && dc up -d --wait >/dev/null
+    cnt=$(curl -s "$W/api/users" | grep -o '"email": "test.user@example.com"' | wc -l)
+    [[ $cnt -eq 1 ]]; record $? "after restart, the user is still there ($cnt)"
     dc down -v; record $? "compose down"
     rm -f docker/compose/secrets/db_password.txt
   } 2>&1 | tee "$R/docker-live.log"
