@@ -15,6 +15,13 @@ pwsh -NoProfile -Command '
   "PSScriptAnalyzer findings: $($r.Count)"
   if ($r | Where-Object Severity -in "Error","Warning") { exit 1 }' | tee tests/results/psscriptanalyzer.log
 
+echo "== PSScriptAnalyzer (integration test script) =="
+pwsh -NoProfile -Command '
+  $r = Invoke-ScriptAnalyzer -Path ./tests/integration -ExcludeRule PSAvoidUsingWriteHost
+  $r | Format-Table ScriptName, Line, Severity, RuleName -AutoSize | Out-String -Width 200
+  "PSScriptAnalyzer findings: $($r.Count)"
+  if ($r | Where-Object Severity -in "Error","Warning") { exit 1 }' | tee tests/results/psscriptanalyzer-integration.log
+
 echo "== PSScriptAnalyzer (transcribed originals, for information only) =="
 pwsh -NoProfile -Command '
   $r = Invoke-ScriptAnalyzer -Path ./scripts/original

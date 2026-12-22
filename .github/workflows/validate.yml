@@ -1,6 +1,10 @@
-# Static checks for every project, on each push and pull request.
-# The live tests (Docker, K3s, VMs) are run locally with each project's tests/run.sh;
-# see the project READMEs for their recorded results.
+# Checks for every project, on each push and pull request.
+# - Static checks (lint, syntax, unit tests) for all projects.
+# - Real integration tests where a hosted runner can run them: Windows Server (IIS,
+#   SMB share, backup scripts, scheduled task), the nftables firewall lab and the
+#   monitoring/backup stack (Docker).
+# The K3s, Ansible-on-systemd and VM tests run locally with each project's
+# tests/run.sh; see the project READMEs for their recorded results.
 name: validate
 
 on:
@@ -38,6 +42,25 @@ jobs:
           Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
       - name: PSScriptAnalyzer and Pester
         run: ./tests/run.sh
+
+  windows-integration:
+    # Real run of the scripts on Windows Server (no mocks). The runner is disposable.
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: 01-windows-server-infrastructure
+    steps:
+      - uses: actions/checkout@v4
+      - name: Integration test (Windows PowerShell 5.1, as Administrator)
+        shell: powershell
+        run: ./tests/integration/Invoke-WindowsIntegration.ps1
+      - name: Keep the log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-integration-log
+          path: 01-windows-server-infrastructure/tests/results/windows-integration.log
 
   ansible:
     runs-on: ubuntu-latest
@@ -78,3 +101,37 @@ jobs:
             | tar -xz -C /usr/local/bin kubeconform
       - run: pip install yamllint
       - run: ./tests/run.sh
+
+  network-firewall:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: 05-network-segmentation-firewall
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the lab, run the 17-flow policy test, NAT, DHCP and negative control
+        run: ./tests/run.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: network-firewall-log
+          path: 05-network-segmentation-firewall/tests/results/
+
+  monitoring-backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: 06-monitoring-alerting-backup
+    steps:
+      - uses: actions/checkout@v4
+      - name: Static checks, backup and restore test, alert scenarios
+        run: ./tests/run.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: monitoring-backup-results
+          path: |
+            06-monitoring-alerting-backup/tests/results/
+            06-monitoring-alerting-backup/evidence/grafana-dashboard.png
