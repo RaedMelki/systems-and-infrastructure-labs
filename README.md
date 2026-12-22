@@ -18,7 +18,7 @@ how it was tested, and what was not verified.
 
 | # | Project | What it shows | How it was tested |
 |---|---|---|---|
-| 1 | [Windows Server infrastructure](01-windows-server-infrastructure/) | AD DS, DNS, DHCP, GPO, Hyper-V Replica, Windows Server Backup, least-privilege SMB share, scheduled backup copy, IIS over HTTPS and its backup | 52/52 Pester unit tests (mocked); **real run on Windows Server** in CI: IIS, share permissions, backups, scheduled task |
+| 1 | [Windows Server infrastructure](01-windows-server-infrastructure/) | AD DS, DNS, DHCP, GPO, Hyper-V Replica, Windows Server Backup, least-privilege SMB share, scheduled backup copy, IIS over HTTPS and its backup | 52/52 Pester unit tests (mocked); **24/24 checks on a real Windows Server 2025** in CI: IIS over TLS 1.3, share permissions, backups, scheduled task |
 | 2 | [Linux automation and hardening with Ansible](02-linux-automation-ansible/) | Original lab playbook, users and permissions, Apache HTTPS, MySQL backup/restore drill, **hardening baseline** (SSH, nftables, fail2ban, sysctl, updates) | 2 Ubuntu 24.04 servers: idempotent second run, attack checks, **Lynis hardening index 61 → 78** |
 | 3 | [Virtualization: KVM, Vagrant, Proxmox, NFS](03-virtualization-proxmox-kvm/) | Original Vagrantfile, KVM, SSH trust, hardened NFS export, Proxmox storage and cluster runbook | `vagrant validate`, scripts run in Ubuntu 20.04 containers. **The Proxmox lab partly failed** (no nested virtualization); documented |
 | 4 | [Containers: Docker and K3s](04-containers-docker-k3s/) | Docker, Compose for a 3-tier app, K3s Deployment and Service | 3-node K3s cluster: rollout, self-healing, node drain |

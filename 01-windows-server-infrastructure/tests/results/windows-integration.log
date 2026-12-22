@@ -1,0 +1,31 @@
+== Microsoft Windows Server 2025 Datacenter, build 26100, PowerShell 5.1.26100.34029
+== New-StorageShare.ps1
+PASS: share exists with SMB encryption
+PASS: Everyone removed from the share (BUILTIN\Administrators=Full, runnervm8z2it\LabBackupWriters=Change)
+PASS: backup group has Change on the share
+PASS: NTFS inheritance from C:\ removed
+PASS: no access for BUILTIN\Users
+PASS: backup group has Modify on NTFS
+== New-IisHttpsSite.ps1
+PASS: IIS installed and site created (323 s)
+PASS: only an HTTPS binding remains (https *:443:web.lab.test)
+PASS: certificate for the host name
+PASS: page served over HTTPS
+PASS: TLS handshake serves the site certificate (Tls13, Aes256 256-bit)
+PASS: lab page not served over plain HTTP
+== Backup-IisServer.ps1
+PASS: backup script exit code 0 (exit 0)
+PASS: dated backup folder on the share (IIS-20261222-120727)
+PASS: applicationHost.config saved
+PASS: site files saved
+PASS: PFX exported and readable with its password
+== Copy-BackupToShare.ps1
+PASS: first copy exit code 0 (exit 0)
+PASS: copied files identical (SHA-256) (20 files)
+PASS: mirror run removes deleted files
+PASS: missing source returns exit code 2 (exit 2)
+== Register-BackupCopyTask.ps1
+PASS: task registered as SYSTEM at 02:00 (state Ready, runs as SYSTEM, Highest, at 02:00)
+PASS: task run finished with result 0 (LastTaskResult 0)
+PASS: task copied the files
+Overall: PASS (24 of 24 checks passed)

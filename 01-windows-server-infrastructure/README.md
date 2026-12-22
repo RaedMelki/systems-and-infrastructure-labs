@@ -145,11 +145,33 @@ invalid input is refused (bad domain name, DHCP range across subnets, wrong time
 `-WhatIf` changes nothing; failures give a non-zero exit code; the IIS backup copies
 real files to a dated folder in a temporary directory.
 
+### Integration test on a real Windows Server
+
+`tests/integration/Invoke-WindowsIntegration.ps1` runs five scripts for real, with no
+mocks, on a disposable GitHub Actions `windows-latest` runner on every push. Last green
+run: 22 Dec 2026, Windows Server 2025 Datacenter (build 26100), Windows PowerShell 5.1.
+Result: **24 of 24 checks passed** ([log](tests/results/windows-integration.log)).
+
+| Script | What was checked on Windows Server |
+|---|---|
+| `New-StorageShare.ps1` | SMB encryption on; Everyone removed; backup group has Change on the share and Modify on NTFS; inheritance from `C:\` removed; no access for Users |
+| `New-IisHttpsSite.ps1` | IIS installed (about 5 min); only an HTTPS binding; page served; TLS 1.3 handshake serves the site certificate; page not served over plain HTTP |
+| `Backup-IisServer.ps1` | Exit code 0; dated folder on the share (over SMB); `applicationHost.config` and site files saved; PFX exported and readable with its password |
+| `Copy-BackupToShare.ps1` | 20 synthetic files copied with identical SHA-256; a deleted file is removed on the next mirror run; missing source returns exit code 2 |
+| `Register-BackupCopyTask.ps1` | Task registered as SYSTEM, highest privileges, daily at 02:00; one manual run finished with result 0 and copied the files |
+
+Three problems were found and fixed on the way: Windows PowerShell 5.1 turns a native
+command's stderr into an error when `$ErrorActionPreference` is `Stop`; curl built with
+Schannel does not print the protocol line the first check looked for (the check now
+reads the TLS session with `SslStream`); and the CI shell exits with the last native
+exit code unless the script ends with `exit 0`.
+
 ### Not verified
 
-- **None of the reconstructed scripts has been run on Windows Server.** The Windows
-  cmdlets are mocked, so the tests cannot show that the real cmdlets accept every
-  parameter combination or that the result is the same as in the lab.
+- **AD DS, DHCP, GPO and Hyper-V scripts have not been run on Windows Server.** They
+  need a domain or nested virtualization, which a hosted CI runner does not offer, so
+  they are covered by the mocked unit tests only. The share, IIS, backup and scheduled
+  task scripts **were** run for real (see the integration test above).
 - **Planned failover:** the lab report stops at the Planned Failover dialog with every
   step "Not Started". A completed failover was not captured, so it is not claimed.
 - **Windows Server Backup:** the report text says the backup is of VM1, but the backup
@@ -162,7 +184,6 @@ real files to a dated folder in a temporary directory.
 
 ## Limitations and next steps
 
-- Next: run the scripts on Windows Server VMs (for example with a GitHub Actions
-  `windows-latest` runner for the parts that do not need a domain), and record the result.
-- Add `Pester` integration tests that run on a real lab after each change.
+- Next: run the AD DS, DHCP, GPO and Hyper-V scripts on Windows Server VMs in VMware
+  Workstation (a domain controller and a member server), and record the result.
 - Replace the self-signed IIS certificate with one from an internal AD CS authority.
