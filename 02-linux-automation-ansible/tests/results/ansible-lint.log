@@ -1,7 +1,9 @@
-WARNING  Directory expansion discovered 7 file(s). If this is more than expected, use 'exclude_paths' in your ansible-lint configuration to narrow the scope. See: https://docs.ansible.com/projects/lint/configuring/
+/opt/venv/lib/python3.13/site-packages/ansible/_internal/_ssh/_ssh_agent.py:17: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  from cryptography.hazmat.primitives.asymmetric.dsa import (
+WARNING  Directory expansion discovered 14 file(s). If this is more than expected, use 'exclude_paths' in your ansible-lint configuration to narrow the scope. See: https://docs.ansible.com/projects/lint/configuring/
 WARNING  /opt/venv/lib/python3.13/site-packages/ansible/_internal/_ssh/_ssh_agent.py:17 CryptographyDeprecationWarning DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
 WARNING  /opt/venv/lib/python3.13/site-packages/ansible/_internal/_ssh/_ssh_agent.py:17 CryptographyDeprecationWarning DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
 WARNING  /opt/venv/lib/python3.13/site-packages/ansible/_internal/_ssh/_ssh_agent.py:17 CryptographyDeprecationWarning DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
 WARNING  /opt/venv/lib/python3.13/site-packages/ansible/_internal/_ssh/_ssh_agent.py:17 CryptographyDeprecationWarning DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
 
-Passed: 0 failure(s), 0 warning(s) in 7 files processed of 8 encountered. Profile 'production' was required, and it passed.
+Passed: 0 failure(s), 0 warning(s) in 11 files processed of 15 encountered. Profile 'production' was required, and it passed.

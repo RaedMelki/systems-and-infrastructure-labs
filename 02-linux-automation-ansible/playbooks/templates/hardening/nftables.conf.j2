@@ -1,0 +1,22 @@
+#!/usr/sbin/nft -f
+# {{ ansible_managed }}
+# Only this table is replaced: rules created by other software (Docker, libvirt) stay.
+table inet host_firewall
+delete table inet host_firewall
+
+table inet host_firewall {
+    chain input {
+        type filter hook input priority filter; policy drop;
+        ct state established,related accept
+        ct state invalid drop
+        iif "lo" accept
+        ip protocol icmp icmp type { echo-request, destination-unreachable, time-exceeded } limit rate 10/second accept
+        ip6 nexthdr icmpv6 accept
+        tcp dport { {{ hardening_allowed_tcp_ports | join(', ') }} } ct state new accept
+        limit rate 5/minute log prefix "HOST-FW-DROP: "
+        counter
+    }
+    chain forward {
+        type filter hook forward priority filter; policy drop;
+    }
+}

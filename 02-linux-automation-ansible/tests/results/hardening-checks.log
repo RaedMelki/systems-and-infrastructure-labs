@@ -1,0 +1,53 @@
+--- client1
+Effective SSH settings:
+maxauthtries 3
+permitrootlogin no
+passwordauthentication no
+kbdinteractiveauthentication no
+x11forwarding no
+allowtcpforwarding no
+Password login offered by the server (expect: publickey only):
+Permission denied (publickey)
+Firewall and services:
+active
+active
+Status for the jail: sshd
+|  |- Currently failed:	0
+|  `- Journal matches:	_SYSTEMD_UNIT=ssh.service + _COMM=sshd
+   |- Currently banned:	0
+net.ipv4.conf.all.accept_redirects = 0
+net.ipv4.conf.all.rp_filter = 1
+net.ipv4.tcp_syncookies = 1
+--- client2
+Effective SSH settings:
+maxauthtries 3
+permitrootlogin no
+passwordauthentication no
+kbdinteractiveauthentication no
+x11forwarding no
+allowtcpforwarding no
+Password login offered by the server (expect: publickey only):
+Permission denied (publickey)
+Firewall and services:
+active
+active
+Status for the jail: sshd
+|  |- Currently failed:	0
+|  `- Journal matches:	_SYSTEMD_UNIT=ssh.service + _COMM=sshd
+   |- Currently banned:	0
+net.ipv4.conf.all.accept_redirects = 0
+net.ipv4.conf.all.rp_filter = 1
+net.ipv4.tcp_syncookies = 1
+--- firewall from the network: client2 -> client1 (172.18.0.2)
+port 443 (allowed): 200
+port 9999, service listening but not allowed (expect blocked): blocked
+same port from localhost: 200
+--- fail2ban: 6 logins with an unknown key from client2
+|  |- Total failed:	6
+   `- Banned IP list:	172.18.0.3
+SSH from client2 after the ban (expect refused): refused
+Control node still reaches client1 (it is in ignoreip):
+/opt/venv/lib/python3.13/site-packages/ansible/_internal/_ssh/_ssh_agent.py:17: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  from cryptography.hazmat.primitives.asymmetric.dsa import (
+client1 | SUCCESS => {"ansible_facts": {"discovered_interpreter_python": "/usr/bin/python3.12"},"changed": false,"ping": "pong"}
+ignoreip = 127.0.0.1/8 ::1 172.18.0.1

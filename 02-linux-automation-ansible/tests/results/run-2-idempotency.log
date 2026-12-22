@@ -1,9 +1,11 @@
+/opt/venv/lib/python3.13/site-packages/ansible/_internal/_ssh/_ssh_agent.py:17: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  from cryptography.hazmat.primitives.asymmetric.dsa import (
 
 PLAY [Install and enable Apache on the web clients] ****************************
 
 TASK [Gathering Facts] *********************************************************
-ok: [client2]
 ok: [client1]
+ok: [client2]
 
 TASK [Update the apt cache (at most once an hour)] *****************************
 ok: [client2]
@@ -14,8 +16,8 @@ ok: [client2]
 ok: [client1]
 
 TASK [Start Apache and enable it at boot] **************************************
-ok: [client2]
 ok: [client1]
+ok: [client2]
 
 PLAY RECAP *********************************************************************
 client1                    : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
@@ -25,34 +27,34 @@ client2                    : ok=4    changed=0    unreachable=0    failed=0    s
 PLAY [Create lab users, groups and shared group directories] *******************
 
 TASK [Gathering Facts] *********************************************************
-ok: [client1]
 ok: [client2]
+ok: [client1]
 
 TASK [Create the groups] *******************************************************
-ok: [client1] => (item=reseau)
 ok: [client2] => (item=reseau)
-ok: [client1] => (item=systeme)
+ok: [client1] => (item=reseau)
 ok: [client2] => (item=systeme)
+ok: [client1] => (item=systeme)
 
 TASK [Create the users (no password set; accounts stay locked until an admin sets one)] ***
 ok: [client2] => (item={'name': 'etudiant1', 'group': 'reseau'})
 ok: [client1] => (item={'name': 'etudiant1', 'group': 'reseau'})
 ok: [client2] => (item={'name': 'etudiant2', 'group': 'reseau'})
 ok: [client1] => (item={'name': 'etudiant2', 'group': 'reseau'})
-ok: [client1] => (item={'name': 'etudiant3', 'group': 'systeme'})
 ok: [client2] => (item={'name': 'etudiant3', 'group': 'systeme'})
+ok: [client1] => (item={'name': 'etudiant3', 'group': 'systeme'})
 
 TASK [Make each home directory private (700)] **********************************
-ok: [client2] => (item={'name': 'etudiant1', 'group': 'reseau'})
 ok: [client1] => (item={'name': 'etudiant1', 'group': 'reseau'})
+ok: [client2] => (item={'name': 'etudiant1', 'group': 'reseau'})
 ok: [client1] => (item={'name': 'etudiant2', 'group': 'reseau'})
 ok: [client2] => (item={'name': 'etudiant2', 'group': 'reseau'})
 ok: [client1] => (item={'name': 'etudiant3', 'group': 'systeme'})
 ok: [client2] => (item={'name': 'etudiant3', 'group': 'systeme'})
 
 TASK [Create one shared directory per group (770)] *****************************
-ok: [client2] => (item=reseau)
 ok: [client1] => (item=reseau)
+ok: [client2] => (item=reseau)
 ok: [client2] => (item=systeme)
 ok: [client1] => (item=systeme)
 
@@ -76,12 +78,12 @@ ok: [client2]
 ok: [client1]
 
 TASK [Generate a self-signed certificate (once)] *******************************
-ok: [client1]
 ok: [client2]
+ok: [client1]
 
 TASK [Restrict the private key to root] ****************************************
-ok: [client2]
 ok: [client1]
+ok: [client2]
 
 TASK [Create the site root] ****************************************************
 ok: [client1]
@@ -92,14 +94,14 @@ ok: [client1]
 ok: [client2]
 
 TASK [Enable the SSL and headers modules] **************************************
-ok: [client1] => (item=ssl)
 ok: [client2] => (item=ssl)
-ok: [client1] => (item=headers)
+ok: [client1] => (item=ssl)
 ok: [client2] => (item=headers)
+ok: [client1] => (item=headers)
 
 TASK [Install the HTTPS virtual host] ******************************************
-ok: [client1]
 ok: [client2]
+ok: [client1]
 
 TASK [Enable the HTTPS virtual host] *******************************************
 ok: [client1]
@@ -112,4 +114,115 @@ ok: [client2]
 PLAY RECAP *********************************************************************
 client1                    : ok=20   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
 client2                    : ok=20   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+PLAY [Linux hardening baseline] ************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [client1]
+ok: [client2]
+
+TASK [Install security packages] ***********************************************
+ok: [client2]
+ok: [client1]
+
+TASK [Configuration directories exist (minimal images may lack them)] **********
+ok: [client2] => (item=/etc/modprobe.d)
+ok: [client1] => (item=/etc/modprobe.d)
+ok: [client2] => (item=/etc/security/pwquality.conf.d)
+ok: [client1] => (item=/etc/security/pwquality.conf.d)
+ok: [client2] => (item=/etc/security/limits.d)
+ok: [client1] => (item=/etc/security/limits.d)
+
+TASK [SSH daemon policy (drop-in read before the defaults)] ********************
+ok: [client2]
+ok: [client1]
+
+TASK [Login banner shown before SSH authentication] ****************************
+ok: [client2] => (item=/etc/issue)
+ok: [client1] => (item=/etc/issue)
+ok: [client1] => (item=/etc/issue.net)
+ok: [client2] => (item=/etc/issue.net)
+
+TASK [Host firewall rules (default drop on input)] *****************************
+ok: [client1]
+ok: [client2]
+
+TASK [Firewall enabled at boot and running] ************************************
+ok: [client1]
+ok: [client2]
+
+TASK [Network parameters (no redirects, no source routing, reverse path filter)] ***
+ok: [client1]
+ok: [client2]
+
+TASK [Kernel parameters (pointer and dmesg restriction, no setuid core dumps)] ***
+ok: [client2]
+ok: [client1]
+
+TASK [Unused network protocols and USB storage not loaded] *********************
+ok: [client2]
+ok: [client1]
+
+TASK [Address Ansible connects from (the control node)] ************************
+ok: [client1]
+ok: [client2]
+
+TASK [Remember the control node address] ***************************************
+ok: [client1]
+ok: [client2]
+
+TASK [Fail2ban jail for SSH (reads the systemd journal)] ***********************
+ok: [client2]
+ok: [client1]
+
+TASK [Fail2ban enabled and running] ********************************************
+ok: [client1]
+ok: [client2]
+
+TASK [Automatic security updates every day] ************************************
+ok: [client2]
+ok: [client1]
+
+TASK [Password ageing and default umask for new accounts] **********************
+ok: [client2] => (item={'key': 'PASS_MAX_DAYS', 'value': '90'})
+ok: [client1] => (item={'key': 'PASS_MAX_DAYS', 'value': '90'})
+ok: [client2] => (item={'key': 'PASS_MIN_DAYS', 'value': '1'})
+ok: [client1] => (item={'key': 'PASS_MIN_DAYS', 'value': '1'})
+ok: [client2] => (item={'key': 'PASS_WARN_AGE', 'value': '14'})
+ok: [client1] => (item={'key': 'PASS_WARN_AGE', 'value': '14'})
+ok: [client1] => (item={'key': 'UMASK', 'value': '027'})
+ok: [client2] => (item={'key': 'UMASK', 'value': '027'})
+
+TASK [Password quality (12 characters, 3 character classes)] *******************
+ok: [client1]
+ok: [client2]
+
+TASK [No core dumps for any user] **********************************************
+ok: [client1]
+ok: [client2]
+
+TASK [Find cron files (cron is not installed on minimal images)] ***************
+ok: [client1] => (item=/etc/crontab)
+ok: [client2] => (item=/etc/crontab)
+ok: [client1] => (item=/etc/cron.d)
+ok: [client2] => (item=/etc/cron.d)
+ok: [client1] => (item=/etc/cron.daily)
+ok: [client2] => (item=/etc/cron.daily)
+ok: [client1] => (item=/etc/cron.hourly)
+ok: [client2] => (item=/etc/cron.hourly)
+ok: [client1] => (item=/etc/cron.weekly)
+ok: [client2] => (item=/etc/cron.weekly)
+ok: [client1] => (item=/etc/cron.monthly)
+ok: [client2] => (item=/etc/cron.monthly)
+
+TASK [Cron configuration readable by root only] ********************************
+ok: [client2] => (item=/etc/cron.d)
+ok: [client1] => (item=/etc/cron.d)
+ok: [client1] => (item=/etc/cron.daily)
+ok: [client2] => (item=/etc/cron.daily)
+
+PLAY RECAP *********************************************************************
+client1                    : ok=40   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+client2                    : ok=40   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
 

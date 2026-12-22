@@ -7,3 +7,5 @@
   ansible.builtin.import_playbook: apache_https.yml
 - name: MySQL backup and restore drill
   ansible.builtin.import_playbook: mysql_backup_restore.yml
+- name: Linux hardening baseline
+  ansible.builtin.import_playbook: linux_hardening.yml

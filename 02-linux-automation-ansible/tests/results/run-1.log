@@ -1,3 +1,5 @@
+/opt/venv/lib/python3.13/site-packages/ansible/_internal/_ssh/_ssh_agent.py:17: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  from cryptography.hazmat.primitives.asymmetric.dsa import (
 
 PLAY [Install and enable Apache on the web clients] ****************************
 
@@ -6,48 +8,48 @@ ok: [client1]
 ok: [client2]
 
 TASK [Update the apt cache (at most once an hour)] *****************************
-ok: [client2]
 ok: [client1]
+ok: [client2]
 
 TASK [Install Apache] **********************************************************
-ok: [client2]
 ok: [client1]
+ok: [client2]
 
 TASK [Start Apache and enable it at boot] **************************************
-ok: [client1]
 ok: [client2]
+ok: [client1]
 
 PLAY [Create lab users, groups and shared group directories] *******************
 
 TASK [Gathering Facts] *********************************************************
-ok: [client1]
 ok: [client2]
+ok: [client1]
 
 TASK [Create the groups] *******************************************************
 changed: [client1] => (item=reseau)
 changed: [client2] => (item=reseau)
-changed: [client1] => (item=systeme)
 changed: [client2] => (item=systeme)
+changed: [client1] => (item=systeme)
 
 TASK [Create the users (no password set; accounts stay locked until an admin sets one)] ***
 changed: [client1] => (item={'name': 'etudiant1', 'group': 'reseau'})
 changed: [client2] => (item={'name': 'etudiant1', 'group': 'reseau'})
-changed: [client2] => (item={'name': 'etudiant2', 'group': 'reseau'})
 changed: [client1] => (item={'name': 'etudiant2', 'group': 'reseau'})
-changed: [client2] => (item={'name': 'etudiant3', 'group': 'systeme'})
+changed: [client2] => (item={'name': 'etudiant2', 'group': 'reseau'})
 changed: [client1] => (item={'name': 'etudiant3', 'group': 'systeme'})
+changed: [client2] => (item={'name': 'etudiant3', 'group': 'systeme'})
 
 TASK [Make each home directory private (700)] **********************************
-changed: [client1] => (item={'name': 'etudiant1', 'group': 'reseau'})
 changed: [client2] => (item={'name': 'etudiant1', 'group': 'reseau'})
-changed: [client1] => (item={'name': 'etudiant2', 'group': 'reseau'})
+changed: [client1] => (item={'name': 'etudiant1', 'group': 'reseau'})
 changed: [client2] => (item={'name': 'etudiant2', 'group': 'reseau'})
-changed: [client1] => (item={'name': 'etudiant3', 'group': 'systeme'})
+changed: [client1] => (item={'name': 'etudiant2', 'group': 'reseau'})
 changed: [client2] => (item={'name': 'etudiant3', 'group': 'systeme'})
+changed: [client1] => (item={'name': 'etudiant3', 'group': 'systeme'})
 
 TASK [Create one shared directory per group (770)] *****************************
-changed: [client2] => (item=reseau)
 changed: [client1] => (item=reseau)
+changed: [client2] => (item=reseau)
 changed: [client2] => (item=systeme)
 changed: [client1] => (item=systeme)
 
@@ -58,34 +60,34 @@ ok: [client1]
 ok: [client2]
 
 TASK [Install Apache and OpenSSL] **********************************************
-ok: [client1]
 ok: [client2]
+ok: [client1]
 
 TASK [Create the certificate directory (root only)] ****************************
 changed: [client2]
 changed: [client1]
 
 TASK [Generate a self-signed certificate (once)] *******************************
-changed: [client1]
 changed: [client2]
+changed: [client1]
 
 TASK [Restrict the private key to root] ****************************************
-ok: [client2]
 ok: [client1]
+ok: [client2]
 
 TASK [Create the site root] ****************************************************
 changed: [client2]
 changed: [client1]
 
 TASK [Publish a test page] *****************************************************
-changed: [client2]
 changed: [client1]
+changed: [client2]
 
 TASK [Enable the SSL and headers modules] **************************************
-changed: [client1] => (item=ssl)
 changed: [client2] => (item=ssl)
-changed: [client1] => (item=headers)
+changed: [client1] => (item=ssl)
 changed: [client2] => (item=headers)
+changed: [client1] => (item=headers)
 
 TASK [Install the HTTPS virtual host] ******************************************
 changed: [client1]
@@ -96,12 +98,12 @@ changed: [client1]
 changed: [client2]
 
 TASK [Check the Apache configuration before reloading] *************************
-ok: [client1]
 ok: [client2]
+ok: [client1]
 
 RUNNING HANDLER [Reload Apache] ************************************************
-changed: [client1]
 changed: [client2]
+changed: [client1]
 
 PLAY [MySQL backup and restore drill] ******************************************
 
@@ -110,32 +112,32 @@ ok: [client1]
 ok: [client2]
 
 TASK [Install MySQL server] ****************************************************
-changed: [client1]
 changed: [client2]
+changed: [client1]
 
 TASK [Start MySQL and enable it at boot] ***************************************
 changed: [client2]
 changed: [client1]
 
 TASK [Create the database, the table and the sample rows (only if the table is empty)] ***
-changed: [client1]
 changed: [client2]
+changed: [client1]
 
 TASK [Create the backup directory (root only)] *********************************
 changed: [client2]
 changed: [client1]
 
 TASK [Back up the database with mysqldump] *************************************
-changed: [client1]
 changed: [client2]
+changed: [client1]
 
 TASK [Drop the database (simulated loss)] **************************************
 changed: [client2]
 changed: [client1]
 
 TASK [Restore the database from the dump] **************************************
-changed: [client1]
 changed: [client2]
+changed: [client1]
 
 TASK [Count the restored rows] *************************************************
 ok: [client2]
@@ -151,7 +153,134 @@ ok: [client2] => {
     "msg": "Restore OK: 3 rows in students_db.etudiants"
 }
 
+PLAY [Linux hardening baseline] ************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [client2]
+ok: [client1]
+
+TASK [Install security packages] ***********************************************
+changed: [client1]
+changed: [client2]
+
+TASK [Configuration directories exist (minimal images may lack them)] **********
+changed: [client2] => (item=/etc/modprobe.d)
+changed: [client1] => (item=/etc/modprobe.d)
+changed: [client2] => (item=/etc/security/pwquality.conf.d)
+changed: [client1] => (item=/etc/security/pwquality.conf.d)
+ok: [client1] => (item=/etc/security/limits.d)
+ok: [client2] => (item=/etc/security/limits.d)
+
+TASK [SSH daemon policy (drop-in read before the defaults)] ********************
+changed: [client1]
+changed: [client2]
+
+TASK [Login banner shown before SSH authentication] ****************************
+changed: [client1] => (item=/etc/issue)
+changed: [client2] => (item=/etc/issue)
+changed: [client1] => (item=/etc/issue.net)
+changed: [client2] => (item=/etc/issue.net)
+
+TASK [Host firewall rules (default drop on input)] *****************************
+changed: [client2]
+changed: [client1]
+
+TASK [Firewall enabled at boot and running] ************************************
+changed: [client1]
+changed: [client2]
+
+TASK [Network parameters (no redirects, no source routing, reverse path filter)] ***
+changed: [client1]
+changed: [client2]
+
+TASK [Kernel parameters (pointer and dmesg restriction, no setuid core dumps)] ***
+changed: [client2]
+changed: [client1]
+
+TASK [Unused network protocols and USB storage not loaded] *********************
+changed: [client1]
+changed: [client2]
+
+TASK [Address Ansible connects from (the control node)] ************************
+ok: [client1]
+ok: [client2]
+
+TASK [Remember the control node address] ***************************************
+ok: [client1]
+ok: [client2]
+
+TASK [Fail2ban jail for SSH (reads the systemd journal)] ***********************
+changed: [client2]
+changed: [client1]
+
+TASK [Fail2ban enabled and running] ********************************************
+changed: [client2]
+changed: [client1]
+
+TASK [Automatic security updates every day] ************************************
+ok: [client2]
+ok: [client1]
+
+TASK [Password ageing and default umask for new accounts] **********************
+[WARNING]: Module remote_tmp /root/.ansible/tmp did not exist and was created with a mode of 0700, this may cause issues when running as another user. To avoid this, create the remote_tmp dir with the correct permissions manually
+changed: [client1] => (item={'key': 'PASS_MAX_DAYS', 'value': '90'})
+changed: [client2] => (item={'key': 'PASS_MAX_DAYS', 'value': '90'})
+changed: [client1] => (item={'key': 'PASS_MIN_DAYS', 'value': '1'})
+changed: [client2] => (item={'key': 'PASS_MIN_DAYS', 'value': '1'})
+changed: [client1] => (item={'key': 'PASS_WARN_AGE', 'value': '14'})
+changed: [client2] => (item={'key': 'PASS_WARN_AGE', 'value': '14'})
+changed: [client1] => (item={'key': 'UMASK', 'value': '027'})
+changed: [client2] => (item={'key': 'UMASK', 'value': '027'})
+
+TASK [Password quality (12 characters, 3 character classes)] *******************
+changed: [client1]
+changed: [client2]
+
+TASK [No core dumps for any user] **********************************************
+changed: [client2]
+changed: [client1]
+
+TASK [Find cron files (cron is not installed on minimal images)] ***************
+ok: [client2] => (item=/etc/crontab)
+ok: [client1] => (item=/etc/crontab)
+ok: [client2] => (item=/etc/cron.d)
+ok: [client1] => (item=/etc/cron.d)
+ok: [client2] => (item=/etc/cron.daily)
+ok: [client1] => (item=/etc/cron.daily)
+ok: [client2] => (item=/etc/cron.hourly)
+ok: [client1] => (item=/etc/cron.hourly)
+ok: [client2] => (item=/etc/cron.weekly)
+ok: [client1] => (item=/etc/cron.weekly)
+ok: [client2] => (item=/etc/cron.monthly)
+ok: [client1] => (item=/etc/cron.monthly)
+
+TASK [Cron configuration readable by root only] ********************************
+changed: [client1] => (item=/etc/cron.d)
+changed: [client2] => (item=/etc/cron.d)
+changed: [client1] => (item=/etc/cron.daily)
+changed: [client2] => (item=/etc/cron.daily)
+
+RUNNING HANDLER [Reload ssh] ***************************************************
+changed: [client2]
+changed: [client1]
+
+RUNNING HANDLER [Apply network sysctl] *****************************************
+changed: [client2]
+changed: [client1]
+
+RUNNING HANDLER [Apply kernel sysctl] ******************************************
+skipping: [client1]
+skipping: [client2]
+
+RUNNING HANDLER [Reload nftables] **********************************************
+changed: [client1]
+changed: [client2]
+
+RUNNING HANDLER [Restart fail2ban] *********************************************
+changed: [client2]
+changed: [client1]
+
 PLAY RECAP *********************************************************************
-client1                    : ok=31   changed=19   unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
-client2                    : ok=31   changed=19   unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+client1                    : ok=55   changed=38   unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+client2                    : ok=55   changed=38   unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
 

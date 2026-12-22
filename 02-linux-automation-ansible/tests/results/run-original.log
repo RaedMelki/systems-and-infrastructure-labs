@@ -1,17 +1,19 @@
+/opt/venv/lib/python3.13/site-packages/ansible/_internal/_ssh/_ssh_agent.py:17: CryptographyDeprecationWarning: DSA is deprecated and support will be removed in a future release. Use a more modern signature algorithm.
+  from cryptography.hazmat.primitives.asymmetric.dsa import (
 
 PLAY [Install Apache on client VMs] ********************************************
 
 TASK [Gathering Facts] *********************************************************
-ok: [client2]
 ok: [client1]
+ok: [client2]
 
 TASK [Update apt cache] ********************************************************
-ok: [client1]
 ok: [client2]
+ok: [client1]
 
 TASK [Install Apache] **********************************************************
-changed: [client1]
 changed: [client2]
+changed: [client1]
 
 TASK [Start and enable Apache] *************************************************
 changed: [client1]

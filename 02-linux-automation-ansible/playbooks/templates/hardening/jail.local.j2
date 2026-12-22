@@ -1,0 +1,16 @@
+# {{ ansible_managed }}
+[DEFAULT]
+backend = systemd
+bantime = 1h
+findtime = 10m
+maxretry = 5
+banaction = nftables-multiport
+# Never ban the local host or the Ansible control node (it would lock out automation)
+ignoreip = {{ (['127.0.0.1/8', '::1'] + hardening_control_node + hardening_fail2ban_ignoreip) | join(' ') }}
+
+[sshd]
+enabled = true
+# aggressive: also counts rejected keys and pre-auth disconnects (password login is off)
+mode = aggressive
+# Ubuntu names the unit ssh.service, not sshd.service as in the default filter
+journalmatch = _SYSTEMD_UNIT=ssh.service + _COMM=sshd
