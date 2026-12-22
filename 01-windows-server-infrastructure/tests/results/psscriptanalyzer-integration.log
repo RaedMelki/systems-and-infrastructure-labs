@@ -4,14 +4,14 @@ ScriptName                    Line    Severity RuleName
 Invoke-WindowsIntegration.ps1   50 Information PSAvoidUsingPositionalParameters
 Invoke-WindowsIntegration.ps1   65 Information PSAvoidUsingPositionalParameters
 Invoke-WindowsIntegration.ps1   68 Information PSAvoidUsingPositionalParameters
-Invoke-WindowsIntegration.ps1   75 Information PSAvoidUsingPositionalParameters
-Invoke-WindowsIntegration.ps1   89 Information PSAvoidUsingPositionalParameters
-Invoke-WindowsIntegration.ps1   91 Information PSAvoidUsingPositionalParameters
-Invoke-WindowsIntegration.ps1  106 Information PSAvoidUsingPositionalParameters
-Invoke-WindowsIntegration.ps1  109 Information PSAvoidUsingPositionalParameters
-Invoke-WindowsIntegration.ps1  114 Information PSAvoidUsingPositionalParameters
-Invoke-WindowsIntegration.ps1  124 Information PSAvoidUsingPositionalParameters
-Invoke-WindowsIntegration.ps1  131 Information PSAvoidUsingPositionalParameters
+Invoke-WindowsIntegration.ps1   78 Information PSAvoidUsingPositionalParameters
+Invoke-WindowsIntegration.ps1   93 Information PSAvoidUsingPositionalParameters
+Invoke-WindowsIntegration.ps1   95 Information PSAvoidUsingPositionalParameters
+Invoke-WindowsIntegration.ps1  110 Information PSAvoidUsingPositionalParameters
+Invoke-WindowsIntegration.ps1  113 Information PSAvoidUsingPositionalParameters
+Invoke-WindowsIntegration.ps1  118 Information PSAvoidUsingPositionalParameters
+Invoke-WindowsIntegration.ps1  128 Information PSAvoidUsingPositionalParameters
+Invoke-WindowsIntegration.ps1  135 Information PSAvoidUsingPositionalParameters
 
 
 PSScriptAnalyzer findings: 11

@@ -70,9 +70,13 @@ $cert = Get-ChildItem Cert:\LocalMachine\My | Where-Object { $_.Subject -eq "CN=
 Write-Result 'certificate for the host name' ([bool]$cert)
 $body = & curl.exe -s -k --resolve "${hostName}:443:127.0.0.1" "https://$hostName/"
 Write-Result 'page served over HTTPS' ("$body" -match 'Lab site over HTTPS')
-# curl -v writes to stderr; run it through cmd so Windows PowerShell does not turn that into errors.
-$tls = (cmd.exe /c "curl.exe -s -k -v --resolve ${hostName}:443:127.0.0.1 https://$hostName/ 2>&1" | Select-String 'SSL connection using|TLSv1\.[23]' | Select-Object -First 1)
-Write-Result 'TLS handshake' ([bool]$tls) ("$tls".Trim())
+# TLS handshake with SNI: which protocol is negotiated, and is the served certificate ours?
+$tcp = New-Object Net.Sockets.TcpClient('127.0.0.1', 443)
+$ssl = New-Object Net.Security.SslStream($tcp.GetStream(), $false, { $true })   # lab: self-signed, checked by thumbprint below
+$ssl.AuthenticateAsClient($hostName)
+$served = New-Object Security.Cryptography.X509Certificates.X509Certificate2($ssl.RemoteCertificate)
+Write-Result 'TLS handshake serves the site certificate' (($served.Thumbprint -eq $cert.Thumbprint) -and ("$($ssl.SslProtocol)" -match 'Tls1[23]')) ("$($ssl.SslProtocol), $($ssl.CipherAlgorithm) $($ssl.CipherStrength)-bit")
+$ssl.Dispose(); $tcp.Dispose()
 $plain = & curl.exe -s --max-time 5 -H "Host: $hostName" 'http://127.0.0.1/'
 Write-Result 'lab page not served over plain HTTP' (-not ("$plain" -match 'Lab site over HTTPS'))
 
