@@ -142,13 +142,21 @@ therefore not used to build the test cluster.
 | API root filesystem is read-only | PASS |
 | The database password is not in the API environment and not in either image (`docker save` searched) | PASS |
 
+### Run on my laptop
+
+Reported on 22 Dec 2026, checked by hand (no log is stored in this repository):
+
+- the `api` and `web` images build;
+- PostgreSQL, the Python API and nginx start with Docker Compose, and all three containers are healthy;
+- the API reaches the database, and the web page opens in the browser;
+- a synthetic user registered through the page was then found with a query in PostgreSQL.
+
 ### Not verified
 
 - The install scripts were checked with shellcheck only; they were not run on VMs.
 - The lab's own `docker-compose.yml`, Dockerfiles and nginx manifests are not in the
   evidence. The compose file, the app and the manifests here are new.
-- Registration through the browser page was not clicked through; the API was tested
-  with `curl` through the web tier.
+- The K3s part has not been reproduced on my laptop yet.
 
 ## Security notes
 

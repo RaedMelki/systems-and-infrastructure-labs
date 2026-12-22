@@ -146,6 +146,12 @@ invalid input is refused (bad domain name, DHCP range across subnets, wrong time
 `-WhatIf` changes nothing; failures give a non-zero exit code; the IIS backup copies
 real files to a dated folder in a temporary directory.
 
+### Run on my laptop
+
+Reported on 22 Dec 2026 (no log is stored in this repository): Pester **52 passed, 0 failed**;
+PSScriptAnalyzer **0 findings** on the reconstructed scripts and 11 informational notices on
+the integration script. The integration test itself has only run in CI, not on the laptop.
+
 ### Integration test on a real Windows Server
 
 `tests/integration/Invoke-WindowsIntegration.ps1` runs five scripts for real, with no

@@ -70,8 +70,9 @@ a secret scan of the full Git history, lint and unit tests for all projects, and
 integration runs of projects 1 (on Windows Server), 4, 5 and 6 (in Docker).
 
 The recorded test runs were made in a Linux environment with Docker 29. The labs are
-sized for a 16 GB laptop with Docker Desktop or VMware Workstation; they have not yet
-been timed on Windows with Docker Desktop.
+sized for a 16 GB laptop with Docker Desktop or VMware Workstation. On my laptop, I have
+run the unit tests of project 1 and the Compose stack of project 4 (22 Dec 2026); the other
+projects have not been run there yet.
 
 ## Evidence and privacy
 
