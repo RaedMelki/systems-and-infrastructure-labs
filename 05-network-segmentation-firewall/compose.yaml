@@ -1,0 +1,73 @@
+# Network segmentation lab: one firewall between four zones.
+#   wan  203.0.113.0/24  "internet" (TEST-NET-3 documentation range)
+#   dmz  10.20.20.0/24   public-facing web server
+#   lan  10.20.10.0/24   workstations, addresses from the firewall's DHCP server
+#   mgmt 10.20.99.0/24   administration network
+#
+# Docker networks are only used as "cables" (transport subnets 172.31.x.0/24). Each node
+# removes its Docker address and sets its lab address itself (host-init.sh, entrypoint.sh).
+# Why: Docker's own netfilter rules drop routed traffic to the addresses it assigns, and
+# drop broadcasts on internal networks. With lab addresses Docker does not know, the only
+# filtering between zones is the lab firewall.
+name: netlab
+
+x-node: &node
+  image: lab-net:24.04
+  build:
+    context: ./image
+  cap_add: [NET_ADMIN]
+  volumes:
+    - ./hosts/host-init.sh:/usr/local/bin/host-init.sh:ro
+  command: ["/usr/local/bin/host-init.sh"]
+
+services:
+  firewall:
+    <<: *node
+    hostname: fw
+    sysctls:
+      net.ipv4.ip_forward: "1"
+    volumes:
+      - ./firewall:/etc/lab:ro
+    command: ["/etc/lab/entrypoint.sh"]
+    networks: [wan, dmz, lan, mgmt]
+    healthcheck:
+      test: ["CMD", "nft", "list", "table", "inet", "filter"]
+      interval: 2s
+      retries: 30
+
+  dmz-web:
+    <<: *node
+    hostname: dmz-web
+    environment: { ROLE: web, LAB_IP: 10.20.20.10/24, GATEWAY: 10.20.20.1 }
+    networks: [dmz]
+    depends_on: { firewall: { condition: service_healthy } }
+
+  lan-client:
+    <<: *node
+    hostname: lan-client
+    environment: { ROLE: client, DHCP: "1" }
+    networks: [lan]
+    depends_on: { firewall: { condition: service_healthy } }
+
+  mgmt-admin:
+    <<: *node
+    hostname: mgmt-admin
+    environment: { ROLE: admin, LAB_IP: 10.20.99.10/24, GATEWAY: 10.20.99.1 }
+    networks: [mgmt]
+    depends_on: { firewall: { condition: service_healthy } }
+
+  internet-host:
+    <<: *node
+    hostname: internet-host
+    environment: { ROLE: internet, LAB_IP: 203.0.113.10/24 }
+    networks: [wan]
+
+networks:
+  wan:
+    ipam: { config: [{ subnet: 172.31.1.0/24 }] }
+  dmz:
+    ipam: { config: [{ subnet: 172.31.2.0/24 }] }
+  lan:
+    ipam: { config: [{ subnet: 172.31.3.0/24 }] }
+  mgmt:
+    ipam: { config: [{ subnet: 172.31.4.0/24 }] }

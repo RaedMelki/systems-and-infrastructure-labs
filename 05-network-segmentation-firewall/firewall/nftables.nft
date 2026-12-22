@@ -1,0 +1,77 @@
+#!/usr/sbin/nft -f
+# Zone-based firewall for the segmentation lab.
+# Interfaces are renamed by role at start-up (firewall/entrypoint.sh): wan, dmz, lan, mgmt.
+# Default policy: drop. Every allowed flow is listed below; everything else is counted
+# and logged with the prefix "FW-DROP".
+
+define LAN_NET  = 10.20.10.0/24
+define DMZ_NET  = 10.20.20.0/24
+define MGMT_NET = 10.20.99.0/24
+define DMZ_WEB  = 10.20.20.10
+
+flush ruleset
+
+table inet filter {
+    counter drop_input {}
+    counter drop_forward {}
+    counter dmz_to_lan_blocked {}
+    counter wan_to_dmz_web {}
+
+    chain input {
+        type filter hook input priority filter; policy drop;
+        ct state established,related accept
+        ct state invalid drop
+        iifname "lo" accept
+        # Administration of the firewall only from the management network
+        iifname "mgmt" ip saddr $MGMT_NET tcp dport 22 accept
+        # Services the firewall gives to the LAN: DHCP and DNS
+        iifname "lan" udp dport { 53, 67 } accept
+        iifname "lan" tcp dport 53 accept
+        # Ping from inside zones, rate-limited
+        iifname { "lan", "mgmt" } icmp type echo-request limit rate 10/second accept
+        limit rate 5/second log prefix "FW-DROP in: " level info
+        counter name drop_input drop
+    }
+
+    chain forward {
+        type filter hook forward priority filter; policy drop;
+        ct state established,related accept
+        ct state invalid drop
+
+        # LAN: out to the internet, and to the DMZ web server only on HTTP/HTTPS
+        iifname "lan" oifname "wan" accept
+        iifname "lan" oifname "dmz" ip daddr $DMZ_WEB tcp dport { 80, 443 } accept
+
+        # Management: SSH and ping to the servers and the LAN
+        iifname "mgmt" oifname { "dmz", "lan" } tcp dport 22 accept
+        iifname "mgmt" oifname { "dmz", "lan" } icmp type echo-request accept
+
+        # Internet: only the published web service (destination NAT below)
+        iifname "wan" oifname "dmz" ip daddr $DMZ_WEB tcp dport 80 ct status dnat counter name wan_to_dmz_web accept
+
+        # DMZ: may fetch updates over HTTP/HTTPS, never open connections to the LAN or management
+        iifname "dmz" oifname "wan" tcp dport { 80, 443 } accept
+        iifname "dmz" oifname { "lan", "mgmt" } counter name dmz_to_lan_blocked log prefix "FW-DROP dmz->inside: " level warn drop
+
+        limit rate 5/second log prefix "FW-DROP fwd: " level info
+        counter name drop_forward drop
+    }
+
+    chain output {
+        type filter hook output priority filter; policy accept;
+    }
+}
+
+table ip nat {
+    chain prerouting {
+        type nat hook prerouting priority dstnat; policy accept;
+        # Publish the DMZ web server on the firewall's internet address, port 80
+        iifname "wan" tcp dport 80 dnat to $DMZ_WEB:80
+    }
+
+    chain postrouting {
+        type nat hook postrouting priority srcnat; policy accept;
+        # Hide inside addresses behind the firewall's internet address
+        oifname "wan" ip saddr { $LAN_NET, $DMZ_NET, $MGMT_NET } masquerade
+    }
+}
