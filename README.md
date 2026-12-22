@@ -12,7 +12,8 @@ segmentation with a firewall, and monitoring, alerting and tested backups
 ([why these projects](docs/market-research.md)).
 
 Every project says what is **original lab work** and what is **reconstructed or new**,
-how it was tested, and what was not verified.
+how it was tested, and what was not verified. A short [interview guide](docs/interview-guide.md)
+summarises each project, the questions to expect and the problems found on the way.
 
 ## Projects
 
@@ -21,7 +22,7 @@ how it was tested, and what was not verified.
 | 1 | [Windows Server infrastructure](01-windows-server-infrastructure/) | AD DS, DNS, DHCP, GPO, Hyper-V Replica, Windows Server Backup, least-privilege SMB share, scheduled backup copy, IIS over HTTPS and its backup | 52/52 Pester unit tests (mocked); **24/24 checks on a real Windows Server 2025** in CI: IIS over TLS 1.3, share permissions, backups, scheduled task |
 | 2 | [Linux automation and hardening with Ansible](02-linux-automation-ansible/) | Original lab playbook, users and permissions, Apache HTTPS, MySQL backup/restore drill, **hardening baseline** (SSH, nftables, fail2ban, sysctl, updates) | 2 Ubuntu 24.04 servers: idempotent second run, attack checks, **Lynis hardening index 61 → 78** |
 | 3 | [Virtualization: KVM, Vagrant, Proxmox, NFS](03-virtualization-proxmox-kvm/) | Original Vagrantfile, KVM, SSH trust, hardened NFS export, Proxmox storage and cluster runbook | `vagrant validate`, scripts run in Ubuntu 20.04 containers. **The Proxmox lab partly failed** (no nested virtualization); documented |
-| 4 | [Containers: Docker and K3s](04-containers-docker-k3s/) | Docker, Compose for a 3-tier app, K3s Deployment and Service | 3-node K3s cluster: rollout, self-healing, node drain |
+| 4 | [Containers: Docker and K3s](04-containers-docker-k3s/) | Docker, a 3-tier app built from source with Compose (nginx, Python API, PostgreSQL) on an internal network, K3s Deployment and Service | 3-node K3s cluster: rollout, self-healing, node drain; Compose stack: 22/22 checks in CI, including secret-leak checks of the images |
 | 5 | [Network segmentation and firewall](05-network-segmentation-firewall/) | 4 zones (internet, DMZ, LAN, management), nftables default deny, DNAT/SNAT, DHCP and DNS, admin access from management only | 17/17 allow/deny flows, NAT, DHCP, counters, negative control |
 | 6 | [Monitoring, alerting and backup verification](06-monitoring-alerting-backup/) | Prometheus, Alertmanager, Grafana, Loki and Alloy, black-box probes, restic to an append-only server, automated restore test, runbook | 26/26 checks: backup and restore, SSH brute-force alert from logs, outage alert and recovery |
 
@@ -66,7 +67,7 @@ a VPN, and 802.1Q VLANs on switches. See [gaps](docs/market-research.md#gaps-sti
 Each project has a `tests/run.sh` and a **Test results** section with the recorded output
 and its date. The [validate workflow](.github/workflows/validate.yml) runs on every push:
 a secret scan of the full Git history, lint and unit tests for all projects, and real
-integration runs of projects 1 (on Windows Server), 5 and 6 (in Docker).
+integration runs of projects 1 (on Windows Server), 4, 5 and 6 (in Docker).
 
 The recorded test runs were made in a Linux environment with Docker 29. The labs are
 sized for a 16 GB laptop with Docker Desktop or VMware Workstation; they have not yet

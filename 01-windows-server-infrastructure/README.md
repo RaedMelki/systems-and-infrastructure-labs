@@ -78,6 +78,7 @@ The 192.168.56.0/24 range is the default VirtualBox host-only range and is left 
 | `scripts/New-IisHttpsSite.ps1` | Reconstructed | IIS, certificate, HTTPS binding, HTTP binding removed |
 | `scripts/Backup-IisServer.ps1` | Reconstructed from the transcribed script | Same 3 steps; password as SecureString, dated folders, exit code 1 on failure |
 | `tests/` | New | Pester unit tests, Windows cmdlet stubs, test runner, saved results |
+| `tests/integration/Invoke-WindowsIntegration.ps1` | New | Real run of 5 scripts on a disposable Windows Server (CI), 24 checks |
 
 ### Differences from the lab, on purpose
 

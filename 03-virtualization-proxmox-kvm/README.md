@@ -53,8 +53,11 @@ host names are masked. The 192.168.56.0/24 range is the default VirtualBox host-
 ## What did not work in the lab
 
 - **No VM ever ran inside Proxmox.** VMware Workstation reported that virtualized AMD-V/RVI
-  is not supported on this laptop, so KVM was not available inside the Proxmox VMs. Every
-  start of VM 101 failed (screenshot 06).
+  is not supported on the host used for the lab, so KVM was not available inside the
+  Proxmox VMs. Every start of VM 101 failed (screenshot 06). The message names AMD-V, so
+  that host had an AMD CPU. My current laptop has an Intel Core i7-13620H, where the
+  VMware option is "Virtualize Intel VT-x/EPT"; on Windows 11 it usually fails while
+  Hyper-V or Virtualization-Based Security is on. This has not been retried yet.
 - **The cluster join is not shown completed.** The report has "creation of the cluster
   (test)", "creation of the 2nd node" and "connection between the 2 nodes", but the
   Proxmox tree in screenshot 06 shows only node `pve` under "Datacenter (test)".
@@ -135,6 +138,7 @@ Ruby; Ubuntu 20.04 containers in place of the focal64 VMs). Full output: [`tests
 
 ## Next steps
 
-- Repeat the Proxmox lab on hardware with working nested virtualization (or on a bare-metal
-  node), then record the cluster status, a running VM and a live migration.
+- Repeat the Proxmox lab with working nested virtualization (on the Intel laptop with
+  Hyper-V and VBS turned off, or on a bare-metal node), then record the cluster status,
+  a running VM and a live migration.
 - Replace the Vagrant shell provisioners with the Ansible roles of Project 2.

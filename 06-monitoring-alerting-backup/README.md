@@ -89,7 +89,7 @@ instead of a surprise on the day a restore is needed.
 
 ## Run it
 
-Needs Docker with Compose v2 (Docker Desktop on Windows works). About 4 GB of images on disk (Grafana alone is about 2 GB).
+Needs Docker with Compose v2. Tested on Linux with Docker 29; Docker Desktop for Windows is expected to work but has not been tested. About 4 GB of images on disk (Grafana alone is about 2 GB).
 
 ```bash
 ./init-secrets.sh                      # random passwords + bcrypt htpasswd in secrets/ (git-ignored)

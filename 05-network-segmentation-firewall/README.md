@@ -78,7 +78,7 @@ Replies to allowed connections pass through `ct state established,related`.
 
 ## Run it
 
-Prerequisites: Docker with Compose v2 (Docker Desktop on Windows works); about 300 MB of disk and 200 MB of RAM.
+Prerequisites: Docker with Compose v2 and a Linux kernel with nftables. The image is about 220 MB. Tested on Linux with Docker 29; not yet tested on Docker Desktop for Windows (WSL 2), which should work but is unverified.
 
 ```bash
 docker compose up -d --build --wait
