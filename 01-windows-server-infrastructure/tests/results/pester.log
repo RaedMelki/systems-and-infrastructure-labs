@@ -1,84 +1,84 @@
 Pester v5.9.1
 
 Starting discovery in 1 files.
-Discovery found 52 tests in 233ms.
+Discovery found 52 tests in 340ms.
 Running tests.
 
 Running tests from '/home/user/labs/01-windows-server-infrastructure/tests/Scripts.Tests.ps1'
 Describing All scripts
-  [+] Backup-IisServer.ps1 parses without errors 109ms (69ms|40ms)
-  [+] Copy-BackupToShare.ps1 parses without errors 4ms (3ms|1ms)
-  [+] Enable-HyperVReplica.ps1 parses without errors 3ms (2ms|1ms)
-  [+] Invoke-PlannedFailover.ps1 parses without errors 3ms (2ms|1ms)
-  [+] New-AdForest.ps1 parses without errors 4ms (3ms|2ms)
-  [+] New-BlockCmdGpo.ps1 parses without errors 4ms (3ms|2ms)
+  [+] Backup-IisServer.ps1 parses without errors 120ms (76ms|44ms)
+  [+] Copy-BackupToShare.ps1 parses without errors 5ms (3ms|2ms)
+  [+] Enable-HyperVReplica.ps1 parses without errors 4ms (3ms|1ms)
+  [+] Invoke-PlannedFailover.ps1 parses without errors 4ms (2ms|1ms)
+  [+] New-AdForest.ps1 parses without errors 5ms (3ms|1ms)
+  [+] New-BlockCmdGpo.ps1 parses without errors 4ms (3ms|1ms)
   [+] New-DhcpScope.ps1 parses without errors 4ms (3ms|1ms)
-  [+] New-IisHttpsSite.ps1 parses without errors 151ms (150ms|1ms)
-  [+] New-StorageShare.ps1 parses without errors 5ms (4ms|1ms)
-  [+] Register-BackupCopyTask.ps1 parses without errors 6ms (4ms|2ms)
-  [+] Set-WsbDailyPolicy.ps1 parses without errors 6ms (4ms|2ms)
-  [+] Backup-IisServer.ps1 contains no plain-text password 29ms (27ms|2ms)
-  [+] Copy-BackupToShare.ps1 contains no plain-text password 7ms (5ms|1ms)
-  [+] Enable-HyperVReplica.ps1 contains no plain-text password 6ms (4ms|2ms)
-  [+] Invoke-PlannedFailover.ps1 contains no plain-text password 6ms (4ms|2ms)
-  [+] New-AdForest.ps1 contains no plain-text password 6ms (5ms|2ms)
-  [+] New-BlockCmdGpo.ps1 contains no plain-text password 5ms (3ms|1ms)
-  [+] New-DhcpScope.ps1 contains no plain-text password 5ms (4ms|1ms)
-  [+] New-IisHttpsSite.ps1 contains no plain-text password 6ms (4ms|1ms)
-  [+] New-StorageShare.ps1 contains no plain-text password 6ms (4ms|2ms)
-  [+] Register-BackupCopyTask.ps1 contains no plain-text password 5ms (4ms|1ms)
-  [+] Set-WsbDailyPolicy.ps1 contains no plain-text password 6ms (4ms|1ms)
+  [+] New-IisHttpsSite.ps1 parses without errors 4ms (2ms|1ms)
+  [+] New-StorageShare.ps1 parses without errors 4ms (3ms|2ms)
+  [+] Register-BackupCopyTask.ps1 parses without errors 3ms (2ms|1ms)
+  [+] Set-WsbDailyPolicy.ps1 parses without errors 4ms (2ms|2ms)
+  [+] Backup-IisServer.ps1 contains no plain-text password 22ms (21ms|1ms)
+  [+] Copy-BackupToShare.ps1 contains no plain-text password 4ms (3ms|1ms)
+  [+] Enable-HyperVReplica.ps1 contains no plain-text password 3ms (2ms|1ms)
+  [+] Invoke-PlannedFailover.ps1 contains no plain-text password 4ms (3ms|1ms)
+  [+] New-AdForest.ps1 contains no plain-text password 3ms (2ms|1ms)
+  [+] New-BlockCmdGpo.ps1 contains no plain-text password 3ms (2ms|1ms)
+  [+] New-DhcpScope.ps1 contains no plain-text password 3ms (2ms|1ms)
+  [+] New-IisHttpsSite.ps1 contains no plain-text password 3ms (2ms|1ms)
+  [+] New-StorageShare.ps1 contains no plain-text password 4ms (3ms|1ms)
+  [+] Register-BackupCopyTask.ps1 contains no plain-text password 4ms (3ms|1ms)
+  [+] Set-WsbDailyPolicy.ps1 contains no plain-text password 3ms (2ms|1ms)
 
 Describing New-AdForest.ps1
-  [+] creates the forest with DNS and the given NetBIOS name 388ms (386ms|2ms)
-  [+] rejects an invalid domain name 44ms (41ms|3ms)
-  [+] does nothing with -WhatIf 16ms (15ms|1ms)
+  [+] creates the forest with DNS and the given NetBIOS name 322ms (320ms|2ms)
+  [+] rejects an invalid domain name 49ms (46ms|3ms)
+  [+] does nothing with -WhatIf 15ms (14ms|1ms)
 
 Describing New-DhcpScope.ps1
-  [+] creates the lab scope 192.168.56.50-200 and sets DNS options on 192.168.56.0 118ms (116ms|2ms)
+  [+] creates the lab scope 192.168.56.50-200 and sets DNS options on 192.168.56.0 100ms (98ms|2ms)
   [+] refuses a range that crosses subnets 34ms (33ms|1ms)
-  [+] refuses a reversed range 24ms (22ms|2ms)
+  [+] refuses a reversed range 19ms (18ms|1ms)
 
 Describing Enable-HyperVReplica.ps1
-  [+] replica role: Kerberos on port 80, only from the named primary, opens the firewall rule 135ms (133ms|2ms)
-  [+] primary role: tests the connection, then enables and starts replication 110ms (109ms|1ms)
-  [+] stops when the connection test fails 94ms (92ms|2ms)
-  [+] requires the partner server name 44ms (42ms|2ms)
+  [+] replica role: Kerberos on port 80, only from the named primary, opens the firewall rule 87ms (86ms|1ms)
+  [+] primary role: tests the connection, then enables and starts replication 64ms (63ms|1ms)
+  [+] stops when the connection test fails 33ms (32ms|1ms)
+  [+] requires the partner server name 39ms (38ms|1ms)
 
 Describing Invoke-PlannedFailover.ps1
-  [+] runs the 5 planned-failover steps in order 155ms (151ms|4ms)
-  [+] does nothing with -WhatIf 187ms (30ms|157ms)
+  [+] runs the 5 planned-failover steps in order 139ms (136ms|3ms)
+  [+] does nothing with -WhatIf 245ms (243ms|1ms)
 
 Describing Set-WsbDailyPolicy.ps1
-  [+] schedules bare metal + system state daily at 12:00 by default 144ms (142ms|3ms)
-  [+] fails if the disk does not exist 34ms (33ms|1ms)
-  [+] rejects an invalid time 37ms (36ms|1ms)
+  [+] schedules bare metal + system state daily at 12:00 by default 186ms (183ms|3ms)
+  [+] fails if the disk does not exist 50ms (49ms|1ms)
+  [+] rejects an invalid time 48ms (47ms|1ms)
 
 Describing New-StorageShare.ps1
-  [+] grants only the backup group (not Everyone), removes inheritance, encrypts the share 117ms (114ms|3ms)
-  [+] stops if icacls fails 33ms (31ms|1ms)
+  [+] grants only the backup group (not Everyone), removes inheritance, encrypts the share 132ms (130ms|2ms)
+  [+] stops if icacls fails 36ms (35ms|1ms)
 
 Describing Copy-BackupToShare.ps1
-  [+] returns 0 and uses robocopy /MIR when the copy succeeds (code 1 = files copied) 28ms (26ms|2ms)
-  [+] returns 1 when robocopy reports a failure (code 8) 15ms (14ms|1ms)
-  [+] returns 2 when the source is missing 13ms (12ms|1ms)
+  [+] returns 0 and uses robocopy /MIR when the copy succeeds (code 1 = files copied) 40ms (38ms|2ms)
+  [+] returns 1 when robocopy reports a failure (code 8) 25ms (24ms|1ms)
+  [+] returns 2 when the source is missing 18ms (17ms|1ms)
 
 Describing Register-BackupCopyTask.ps1
-  [+] registers DailyBackup at 02:00 as SYSTEM, not as a domain admin 131ms (128ms|3ms)
-  [+] uses LogonType Password for a gMSA 42ms (40ms|2ms)
+  [+] registers DailyBackup at 02:00 as SYSTEM, not as a domain admin 131ms (129ms|2ms)
+  [+] uses LogonType Password for a gMSA 39ms (37ms|1ms)
 
 Describing New-BlockCmdGpo.ps1
-  [+] sets DisableCMD in the user policy key and links the GPO 127ms (124ms|3ms)
-  [+] is idempotent: no new GPO or link if they already exist 44ms (42ms|1ms)
+  [+] sets DisableCMD in the user policy key and links the GPO 131ms (129ms|2ms)
+  [+] is idempotent: no new GPO or link if they already exist 45ms (44ms|1ms)
 
 Describing New-IisHttpsSite.ps1
-  [+] creates an HTTPS-only site bound to a new certificate 211ms (208ms|2ms)
-  [+] uses an existing certificate when a thumbprint is given 193ms (191ms|2ms)
+  [+] creates an HTTPS-only site bound to a new certificate 181ms (179ms|2ms)
+  [+] uses an existing certificate when a thumbprint is given 233ms (232ms|1ms)
 
 Describing Backup-IisServer.ps1
-  [+] copies config and site to a dated folder and exports the PFX with a SecureString 108ms (106ms|2ms)
-  [+] returns 1 and exports nothing when several certificates match 31ms (29ms|1ms)
-  [+] returns 1 when the site folder is missing 31ms (30ms|1ms)
-  [+] has no PfxPassword default value 26ms (25ms|1ms)
-Tests completed in 3.89s
+  [+] copies config and site to a dated folder and exports the PFX with a SecureString 180ms (177ms|3ms)
+  [+] returns 1 and exports nothing when several certificates match 54ms (52ms|2ms)
+  [+] returns 1 when the site folder is missing 55ms (53ms|2ms)
+  [+] has no PfxPassword default value 38ms (37ms|2ms)
+Tests completed in 4.09s
 Tests Passed: 52, Failed: 0, Skipped: 0, Inconclusive: 0, NotRun: 0
