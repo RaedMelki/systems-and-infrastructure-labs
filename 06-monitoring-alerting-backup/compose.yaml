@@ -1,0 +1,144 @@
+# Monitoring, alerting and backup verification lab.
+# Start: ./init-secrets.sh && docker compose up -d --build --wait
+# Web UIs are bound to 127.0.0.1 only: Grafana :3000, Prometheus :9090, Alertmanager :9093.
+name: opslab
+
+x-tools: &tools
+  image: lab-ops-tools:24.04
+  build: { context: ./image }
+
+services:
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=7d
+      - --web.enable-lifecycle
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/rules:/etc/prometheus/rules:ro
+      - prometheus-data:/prometheus
+    ports: ["127.0.0.1:9090:9090"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:9090/-/ready"]
+      interval: 5s
+      retries: 20
+
+  alertmanager:
+    image: prom/alertmanager:v0.35.1
+    command: ["--config.file=/etc/alertmanager/alertmanager.yml", "--storage.path=/alertmanager"]
+    volumes:
+      - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    ports: ["127.0.0.1:9093:9093"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:9093/-/ready"]
+      interval: 5s
+      retries: 20
+
+  node-exporter:
+    image: prom/node-exporter:v1.13.1
+    command: ["--collector.textfile.directory=/textfile"]
+    volumes:
+      - backup-metrics:/textfile:ro
+
+  blackbox:
+    image: prom/blackbox-exporter:v0.30.0
+    command: ["--config.file=/etc/blackbox/blackbox.yml"]
+    volumes:
+      - ./blackbox/blackbox.yml:/etc/blackbox/blackbox.yml:ro
+
+  loki:
+    image: grafana/loki:3.6.24
+    command: ["-config.file=/etc/loki/loki.yml"]
+    volumes:
+      - ./loki/loki.yml:/etc/loki/loki.yml:ro
+      - ./loki/rules:/etc/loki/rules:ro
+      - loki-data:/loki
+    # No healthcheck: the Loki image has no shell tools. The tests wait for /ready instead.
+
+  alloy:
+    image: grafana/alloy:v1.23.0
+    command: ["run", "--server.http.listen-addr=0.0.0.0:12345", "--storage.path=/var/lib/alloy", "/etc/alloy/config.alloy"]
+    volumes:
+      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - sshd-logs:/var/log/lab:ro
+    depends_on: [loki]   # Alloy retries until Loki is ready
+
+  grafana:
+    image: grafana/grafana:13.3.3
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_admin_password
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      # Read-only anonymous access, for the lab only (the port is bound to 127.0.0.1).
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+    secrets: [grafana_admin_password]
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["127.0.0.1:3000:3000"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+      interval: 5s
+      retries: 30
+
+  backup-repo:
+    image: restic/rest-server:0.15.0
+    environment:
+      PASSWORD_FILE: /run/secrets/rest_htpasswd
+      # append-only: a compromised client can add backups but not delete or overwrite them
+      OPTIONS: "--append-only --prometheus --prometheus-no-auth"
+    secrets: [rest_htpasswd]
+    volumes:
+      - backup-repo-data:/data
+
+  # Runs only when called: docker compose run --rm backup /backup/backup.sh
+  backup:
+    image: restic/restic:0.20.0
+    profiles: [jobs]
+    entrypoint: ["/bin/sh"]
+    secrets: [restic_password, rest_user, rest_password]
+    volumes:
+      - ./backup:/backup:ro
+      - sample-data:/data
+      - backup-metrics:/textfile
+    depends_on: [backup-repo]
+
+  ssh-server:
+    <<: *tools
+    command: ["/usr/sbin/sshd", "-D", "-E", "/var/log/lab/sshd.log", "-o", "PasswordAuthentication=yes", "-o", "PermitRootLogin=no"]
+    volumes:
+      - sshd-logs:/var/log/lab
+
+  web:
+    <<: *tools
+    command: ["python3", "-m", "http.server", "8080", "--directory", "/usr/share/doc"]
+
+  alert-sink:
+    <<: *tools
+    command: ["python3", "-u", "/opt/alert-sink.py"]
+    volumes:
+      - ./image/alert-sink.py:/opt/alert-sink.py:ro
+
+  # Generates failed SSH logins for the detection test: docker compose run --rm attacker ...
+  attacker:
+    <<: *tools
+    profiles: [jobs]
+
+secrets:
+  grafana_admin_password: { file: ./secrets/grafana_admin_password }
+  rest_htpasswd: { file: ./secrets/rest_htpasswd }
+  restic_password: { file: ./secrets/restic_password }
+  rest_user: { file: ./secrets/rest_user }
+  rest_password: { file: ./secrets/rest_password }
+
+volumes:
+  prometheus-data:
+  loki-data:
+  backup-metrics:
+  backup-repo-data:
+  sample-data:
+  sshd-logs:

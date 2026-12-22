@@ -1,0 +1,77 @@
+
+===== static checks =====
+   SUCCESS: prometheus/prometheus.yml is valid prometheus config file syntax
+  
+RESULT: PASS (promtool check config)
+Checking prometheus/rules/alerts.yml
+  SUCCESS: 7 rules found
+
+RESULT: PASS (promtool check rules)
+Processing test file: alerts.test.yml
+  SUCCESS
+
+RESULT: PASS (promtool test rules (alert unit tests))
+RESULT: PASS (amtool check-config)
+RESULT: PASS (loki -verify-config)
+RESULT: PASS (alloy fmt (syntax))
+RESULT: PASS (dashboard JSON)
+RESULT: PASS (shellcheck)
+RESULT: PASS (docker compose config)
+
+===== start the stack =====
+ Image lab-ops-tools:24.04 Building 
+ Image lab-ops-tools:24.04 Building 
+ Image lab-ops-tools:24.04 Building 
+ Image lab-ops-tools:24.04 Built 
+ Image lab-ops-tools:24.04 Built 
+ Image lab-ops-tools:24.04 Built 
+RESULT: PASS (containers up)
+RESULT: PASS (Loki ready)
+  blackbox-http  http://web:8080/       up
+  blackbox-ssh   ssh-server:22          up
+  node           node-exporter:9100     up
+  prometheus     localhost:9090         up
+  services       alertmanager:9093      up
+  services       loki:3100              up
+  services       grafana:3000           up
+  services       backup-repo:8000       up
+RESULT: PASS (8 scrape targets up, 0 down)
+
+===== backup alert before any backup =====
+RESULT: PASS (BackupNeverSucceeded fires while no backup exists)
+
+===== backup and restore test (synthetic data) =====
+Sample data in /data: 22 files
+Backup OK: snapshot 03dd7b81, 22 files, 2107354 bytes added, 1 s
+RESULT: PASS (restic backup to the append-only REST server)
+Backup OK: snapshot 969f97c7, 22 files, 0 bytes added, 1 s
+Restore test OK: 22 files identical (SHA-256)
+RESULT: PASS (restore test: files identical)
+RESULT: PASS (backup_restore_test_success = 1 in Prometheus)
+RESULT: PASS (BackupNeverSucceeded resolved after the backup)
+  restic forget --keep-last 1 from the client: Remove(<snapshot/03dd7b81e2>) failed: unexpected HTTP response (403): 403 Forbidden
+failed to remove one or more snapshots
+RESULT: PASS (append-only: delete refused (403), still 2 snapshots)
+
+===== SSH brute force detection (logs -> Loki -> alert) =====
+  sshd log lines with failed passwords: 9
+RESULT: PASS (SSHBruteForce fires)
+RESULT: PASS (SSHRootLoginAttempt fires)
+RESULT: PASS (SSHBruteForce delivered to the webhook receiver)
+
+===== service outage detection =====
+RESULT: PASS (ServiceProbeFailed fires when the web service stops)
+RESULT: PASS (ServiceProbeFailed resolves after restart)
+RESULT: PASS (resolved notification delivered)
+
+===== notifications received by the webhook =====
+  {"status": "firing", "alertname": "BackupNeverSucceeded", "severity": "critical", "summary": "No successful backup has been recorded"}
+  {"status": "resolved", "alertname": "BackupNeverSucceeded", "severity": "critical", "summary": "No successful backup has been recorded"}
+  {"status": "firing", "alertname": "SSHBruteForce", "severity": "critical", "summary": "More than 5 failed SSH logins in 2 minutes on ssh-server from 172.18.0.13"}
+  {"status": "firing", "alertname": "SSHRootLoginAttempt", "severity": "warning", "summary": "Someone tried to log in as root over SSH on ssh-server"}
+  {"status": "firing", "alertname": "ServiceProbeFailed", "severity": "critical", "summary": "Black-box probe to http://web:8080/ fails"}
+  {"status": "resolved", "alertname": "ServiceProbeFailed", "severity": "critical", "summary": "Black-box probe to http://web:8080/ fails"}
+
+===== Grafana dashboard screenshot =====
+RESULT: PASS (screenshot saved to evidence/grafana-dashboard.png)
+RESULT: PASS (stack stopped, volumes removed)

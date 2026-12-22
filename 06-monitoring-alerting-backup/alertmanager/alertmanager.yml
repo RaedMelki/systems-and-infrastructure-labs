@@ -1,0 +1,24 @@
+route:
+  receiver: lab-webhook
+  group_by: [alertname, instance]
+  group_wait: 5s
+  group_interval: 30s
+  repeat_interval: 4h
+  routes:
+    - matchers: [severity="critical"]
+      receiver: lab-webhook
+      group_wait: 0s
+
+receivers:
+  # In production: email_configs, slack_configs or msteams_configs. The lab sends to a
+  # local webhook so that delivery can be tested without any external account.
+  - name: lab-webhook
+    webhook_configs:
+      - url: http://alert-sink:9099/
+        send_resolved: true
+
+inhibit_rules:
+  # When a target is down, do not also page for its failed probe.
+  - source_matchers: [alertname="TargetDown"]
+    target_matchers: [alertname="ServiceProbeFailed"]
+    equal: [instance]

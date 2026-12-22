@@ -1,0 +1,83 @@
+# Unit tests for the alert rules: `promtool test rules prometheus/tests/alerts.test.yml`
+rule_files:
+  - ../rules/alerts.yml
+evaluation_interval: 15s
+
+tests:
+  - name: target down for more than 30s fires, a short blip does not
+    interval: 15s
+    input_series:
+      - series: 'up{job="node", instance="node-exporter:9100"}'
+        values: "1 1 0 0 0 0"
+      - series: 'up{job="services", instance="loki:3100"}'
+        values: "1 0 1 1 1 1"
+    alert_rule_test:
+      - eval_time: 75s
+        alertname: TargetDown
+        exp_alerts:
+          - exp_labels: { severity: critical, job: node, instance: "node-exporter:9100" }
+            exp_annotations:
+              summary: "node target node-exporter:9100 is not answering scrapes"
+              runbook: docs/runbook.md#targetdown
+
+  - name: backup older than 26 hours fires
+    interval: 1h
+    input_series:
+      # last success at t=0, never updated again
+      - series: 'backup_last_success_timestamp_seconds{job="node"}'
+        values: "0x30"
+    alert_rule_test:
+      - eval_time: 25h
+        alertname: BackupTooOld
+        exp_alerts: []
+      - eval_time: 27h
+        alertname: BackupTooOld
+        exp_alerts:
+          - exp_labels: { severity: critical, job: node }
+            exp_annotations:
+              summary: "Last successful backup is 1d 3h 0m 0s old (daily backup expected)"
+              runbook: docs/runbook.md#backuptooold
+
+  - name: no backup metric at all fires after 1 minute
+    interval: 15s
+    input_series:
+      - series: 'up{job="node"}'
+        values: "1x10"
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: BackupNeverSucceeded
+        exp_alerts:
+          - exp_labels: { severity: critical }
+            exp_annotations:
+              summary: "No successful backup has been recorded"
+              runbook: docs/runbook.md#backupneversucceeded
+
+  - name: failed restore test fires at once
+    interval: 15s
+    input_series:
+      - series: 'backup_restore_test_success{job="node"}'
+        values: "1 1 0"
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: RestoreTestFailed
+        exp_alerts:
+          - exp_labels: { severity: critical, job: node }
+            exp_annotations:
+              summary: "The last restore test did not give back identical files"
+              runbook: docs/runbook.md#restoretestfailed
+
+  - name: disk with 5% free for 5 minutes fires
+    interval: 1m
+    input_series:
+      - series: 'node_filesystem_avail_bytes{fstype="ext4", mountpoint="/data"}'
+        values: "5x10"
+      - series: 'node_filesystem_size_bytes{fstype="ext4", mountpoint="/data"}'
+        values: "100x10"
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: DiskSpaceLow
+        exp_alerts:
+          - exp_labels: { severity: warning, fstype: ext4, mountpoint: /data }
+            exp_annotations:
+              summary: "Less than 10% free on /data"
+              runbook: docs/runbook.md#diskspacelow

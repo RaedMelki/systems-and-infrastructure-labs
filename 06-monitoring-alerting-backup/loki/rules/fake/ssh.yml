@@ -1,0 +1,23 @@
+# "fake" is Loki's tenant name when authentication is disabled.
+groups:
+  - name: ssh-security
+    rules:
+      - alert: SSHBruteForce
+        expr: |
+          sum by (host, source_ip) (
+            count_over_time({job="sshd"} |~ "Failed password|Invalid user" | regexp "from (?P<source_ip>[0-9.]+)" [2m])
+          ) > 5
+        labels:
+          severity: critical
+        annotations:
+          summary: "More than 5 failed SSH logins in 2 minutes on {{ $labels.host }} from {{ $labels.source_ip }}"
+          runbook: docs/runbook.md#sshbruteforce
+
+      - alert: SSHRootLoginAttempt
+        expr: |
+          sum by (host) (count_over_time({job="sshd"} |~ "(Failed|Invalid).* (root|user root) from" [5m])) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "Someone tried to log in as root over SSH on {{ $labels.host }}"
+          runbook: docs/runbook.md#sshrootloginattempt

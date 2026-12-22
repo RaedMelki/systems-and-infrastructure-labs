@@ -1,0 +1,62 @@
+groups:
+  - name: availability
+    rules:
+      - alert: TargetDown
+        expr: up == 0
+        for: 30s
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.job }} target {{ $labels.instance }} is not answering scrapes"
+          runbook: docs/runbook.md#targetdown
+
+      - alert: ServiceProbeFailed
+        expr: probe_success == 0
+        for: 30s
+        labels: { severity: critical }
+        annotations:
+          summary: "Black-box probe to {{ $labels.instance }} fails"
+          runbook: docs/runbook.md#serviceprobefailed
+
+  - name: capacity
+    rules:
+      - alert: DiskSpaceLow
+        expr: |
+          (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"}
+            / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs"}) < 0.10
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "Less than 10% free on {{ $labels.mountpoint }}"
+          runbook: docs/runbook.md#diskspacelow
+
+      - alert: MemoryPressure
+        expr: (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) < 0.10
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "Less than 10% memory available"
+          runbook: docs/runbook.md#memorypressure
+
+  - name: backup
+    rules:
+      - alert: BackupNeverSucceeded
+        expr: absent(backup_last_success_timestamp_seconds)
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "No successful backup has been recorded"
+          runbook: docs/runbook.md#backupneversucceeded
+
+      - alert: BackupTooOld
+        expr: time() - backup_last_success_timestamp_seconds > 26 * 3600
+        labels: { severity: critical }
+        annotations:
+          summary: "Last successful backup is {{ $value | humanizeDuration }} old (daily backup expected)"
+          runbook: docs/runbook.md#backuptooold
+
+      - alert: RestoreTestFailed
+        expr: backup_restore_test_success == 0
+        labels: { severity: critical }
+        annotations:
+          summary: "The last restore test did not give back identical files"
+          runbook: docs/runbook.md#restoretestfailed
