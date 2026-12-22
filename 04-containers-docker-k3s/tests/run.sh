@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# "[[ test ]]; record $? ..." checks the test just run, on purpose (SC2319).
+# shellcheck disable=SC2319
 # Test runner for Project 4. Output is saved in tests/results/.
 #   Static checks always run: yamllint, kubeconform, shellcheck, docker compose config.
 #   Live tests run when their tools are available:

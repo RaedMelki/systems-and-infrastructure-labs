@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# "[[ test ]]; record $? ..." checks the test just run, on purpose (SC2319).
+# shellcheck disable=SC2319
 # Test runner for Project 3. Output is saved in tests/results/.
 # Static: shellcheck, Ruby syntax and `vagrant validate` for both Vagrantfiles, and a
 #         checksum that proves the original Vagrantfile is unchanged.

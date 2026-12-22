@@ -258,7 +258,7 @@ Describe 'Backup-IisServer.ps1' {
     It 'copies config and site to a dated folder and exports the PFX with a SecureString' {
         & "$Scripts/Backup-IisServer.ps1" -BackupRoot $root -ConfigPath $cfg -SitePath $site -CertificateSubject web.mydomain.local -PfxPassword $Secure | Out-Null
         $LASTEXITCODE | Should -Be 0
-        $dated = Get-ChildItem $root -Directory
+        $dated = @(Get-Item -Path (Join-Path $root 'IIS-*'))   # Get-ChildItem is mocked for Cert:
         $dated.Count | Should -Be 1
         $dated.Name | Should -Match '^IIS-\d{8}-\d{6}$'
         Test-Path (Join-Path $dated.FullName 'IIS_Config/applicationHost.config') | Should -BeTrue

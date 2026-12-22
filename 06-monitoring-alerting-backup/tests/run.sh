@@ -7,8 +7,9 @@
 #         to trigger a probe alert, checks delivery to the webhook, takes a Grafana screenshot.
 # Optional build settings: APT_HTTPS_PROXY, EXTRA_CA_FILE. KEEP=1 leaves the stack running.
 # Conditions are passed to wait_for as strings and evaluated later, and some single-quoted
-# strings are scripts for containers: SC2016/SC2317 do not apply.
-# shellcheck disable=SC2016,SC2317
+# strings are scripts for containers, and "[[ test ]]; record $?" is intended: SC2016,
+# SC2317/SC2329 (indirect calls) and SC2319 do not apply.
+# shellcheck disable=SC2016,SC2317,SC2319,SC2329
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 R=tests/results; mkdir -p "$R"

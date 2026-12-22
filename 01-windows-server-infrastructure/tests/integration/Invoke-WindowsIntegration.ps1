@@ -70,7 +70,8 @@ $cert = Get-ChildItem Cert:\LocalMachine\My | Where-Object { $_.Subject -eq "CN=
 Write-Result 'certificate for the host name' ([bool]$cert)
 $body = & curl.exe -s -k --resolve "${hostName}:443:127.0.0.1" "https://$hostName/"
 Write-Result 'page served over HTTPS' ("$body" -match 'Lab site over HTTPS')
-$tls = (& curl.exe -s -k -v --resolve "${hostName}:443:127.0.0.1" "https://$hostName/" 2>&1 | Select-String 'SSL connection using|TLSv1\.[23]' | Select-Object -First 1)
+# curl -v writes to stderr; run it through cmd so Windows PowerShell does not turn that into errors.
+$tls = (cmd.exe /c "curl.exe -s -k -v --resolve ${hostName}:443:127.0.0.1 https://$hostName/ 2>&1" | Select-String 'SSL connection using|TLSv1\.[23]' | Select-Object -First 1)
 Write-Result 'TLS handshake' ([bool]$tls) ("$tls".Trim())
 $plain = & curl.exe -s --max-time 5 -H "Host: $hostName" 'http://127.0.0.1/'
 Write-Result 'lab page not served over plain HTTP' (-not ("$plain" -match 'Lab site over HTTPS'))

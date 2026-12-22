@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# "[[ test ]]; record $? ..." checks the test just run, on purpose (SC2319).
+# shellcheck disable=SC2319
 # Test runner for Project 5. Output is saved in tests/results/.
 # Static: shellcheck, docker compose config, nft syntax check of the ruleset.
 # Live:   starts the lab, checks DHCP, runs every flow in tests/policy.tsv, checks NAT,
