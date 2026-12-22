@@ -142,3 +142,4 @@ $log.Add($summary); Write-Output $summary
 New-Item -ItemType Directory -Path (Split-Path $ResultFile) -Force | Out-Null
 $log | Set-Content -Path $ResultFile -Encoding UTF8
 if ($script:failures) { exit 1 }
+exit 0   # the CI shell would otherwise exit with the last native command's code
