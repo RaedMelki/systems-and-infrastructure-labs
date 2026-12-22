@@ -10,7 +10,7 @@ a backup script.
 | **Source labs** | Practical exam, part 1 (Nov 2025: AD DS, DHCP, Hyper-V Replica), part 2 (domain join, Windows Server Backup) and part 3 (4 Dec 2025: storage server, backup copy, scheduled task); AD/GPO lab; IIS HTTPS lab; IIS backup lab |
 | **What is original** | `scripts/original/`: commands and one script **transcribed** from report screenshots, with host names and one password replaced by placeholders |
 | **What is reconstructed** | Every script in `scripts/`: the lab did most steps in the GUI consoles; these scripts reach the same result with PowerShell and are new code written in Dec 2026 |
-| **Tested** | Static analysis and **unit tests with mocked Windows cmdlets** on 21 Dec 2026. Not run on a real Windows Server (see [Test results](#test-results)) |
+| **Tested** | Static analysis and unit tests with mocked Windows cmdlets for all scripts; the share, IIS, backup and scheduled task scripts also **run on a real Windows Server 2025** in CI (24/24 checks, 22 Dec 2026). AD DS, DHCP, GPO and Hyper-V are unit-tested only (see [Test results](#test-results)) |
 
 ## Architecture
 
